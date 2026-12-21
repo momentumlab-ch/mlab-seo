@@ -235,3 +235,6 @@ T.update({
 
 from visibility import TRANSLATIONS
 T.update(TRANSLATIONS)
+
+from workflows import TRANSLATIONS as WORKFLOW_TRANSLATIONS
+T.update(WORKFLOW_TRANSLATIONS)

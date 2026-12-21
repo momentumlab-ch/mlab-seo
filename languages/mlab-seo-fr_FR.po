@@ -1,7 +1,7 @@
 # Copyright (C) 2026 MomentumLab
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
-msgstr "Project-Id-Version: MomentumLab SEO 1.16.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nLast-Translator: Automatically generated\nLanguage-Team: none\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPOT-Creation-Date: 2026-12-21T17:32:00+00:00\nPO-Revision-Date: 2026-12-21 17:32+0000\nX-Generator: WP-CLI 2.12.0\nX-Domain: mlab-seo\nLanguage: fr\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+msgstr "Project-Id-Version: MomentumLab SEO 1.17.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nLast-Translator: Automatically generated\nLanguage-Team: none\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPOT-Creation-Date: 2026-12-21T20:20:07+00:00\nPO-Revision-Date: 2026-12-21 20:20+0000\nX-Generator: WP-CLI 2.12.0\nX-Domain: mlab-seo\nLanguage: fr\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. Plugin Name of the plugin
 #: mlab-seo.php inc/class-admin.php:92 inc/class-meta-box.php:47
@@ -3371,3 +3371,207 @@ msgstr ""
 #: inc/class-visibility.php
 msgid "nosnippet limits previews. Also check HTTP headers, CDN rules and any data-nosnippet attributes on the live page."
 msgstr ""
+
+#: parts/admin/overview.php
+msgid "%1$d pages allowed in search engines, %2$d not checked yet."
+msgstr "%1$d pages autorisées dans les moteurs de recherche, %2$d pas encore vérifiées."
+
+#: inc/admin-pages.php
+msgid "AI assistance"
+msgstr "Assistance IA"
+
+#: inc/admin-pages.php parts/admin/overview.php
+msgid "AI drafts"
+msgstr "Brouillons IA"
+
+#: parts/admin/pages-sheet.php
+msgid "AI only suggests text. Check its accuracy before saving."
+msgstr "L’IA propose uniquement du texte. Vérifiez les faits avant d’enregistrer."
+
+#: inc/admin-pages.php
+msgid "Access for AI services"
+msgstr "Accès des services IA"
+
+#: parts/admin/pages-ai.php
+msgid "An answer draft is ready. Open the page editor to review its facts and sources before inserting it."
+msgstr "Une réponse est prête. Ouvrez l’éditeur et vérifiez les faits et les sources avant de l’insérer."
+
+#: inc/admin-pages.php
+msgid "Answers for AI search"
+msgstr "Réponses pour la recherche IA"
+
+#: parts/admin/overview.php
+msgid "Check your pages"
+msgstr "Vérifier les pages"
+
+#: inc/admin-pages.php
+msgid "Checks"
+msgstr "Vérifications"
+
+#: parts/admin/overview.php
+msgid "Concrete next steps below"
+msgstr "Les prochaines étapes ci-dessous"
+
+#: inc/admin-pages.php
+msgid "Content"
+msgstr "Contenus"
+
+#: inc/admin-pages.php
+msgid "Defaults for pages"
+msgstr "Réglages par défaut des pages"
+
+#: parts/admin/pages-sheet.php
+msgid "Description in search results"
+msgstr "Description dans les résultats de recherche"
+
+#: parts/admin/overview.php
+msgid "Detailed checks and technical status"
+msgstr "Vérifications détaillées et état technique"
+
+#: assets/js/pages.js
+msgid "Discard unsaved changes?"
+msgstr "Abandonner les modifications non enregistrées ?"
+
+#: parts/admin/pages-sheet.php
+msgid "Empty: use the search description"
+msgstr "Vide : utiliser la description de recherche"
+
+#: inc/admin-pages.php
+msgid "Everything important at a glance"
+msgstr "L’essentiel en un coup d’œil"
+
+#: parts/admin/pages-sheet.php
+msgid "Include in the website summary for AI"
+msgstr "Inclure dans le résumé du site pour l’IA"
+
+#: parts/admin/pages-sheet.php
+msgid "Main search term"
+msgstr "Terme de recherche principal"
+
+#: inc/admin-pages.php
+msgid "Name and search preview"
+msgstr "Nom et aperçu de recherche"
+
+#: parts/admin/pages-sheet.php
+msgid "Name in the navigation path"
+msgstr "Nom dans le fil d’Ariane"
+
+#: parts/admin/overview.php
+msgid "Needs attention"
+msgstr "À vérifier"
+
+#: parts/admin/overview.php
+msgid "Open and improve your pages"
+msgstr "Ouvrir et améliorer les pages"
+
+#: parts/admin/pages-sheet.php
+msgid "Original address of this content"
+msgstr "Adresse d’origine de ce contenu"
+
+#: parts/admin/overview.php
+msgid "Published pages"
+msgstr "Pages publiées"
+
+#: parts/admin/pages-ai.php
+msgid "Review answer draft"
+msgstr "Vérifier la réponse proposée"
+
+#: parts/admin/overview.php
+msgid "Review suggestions before approving (limited list)"
+msgstr "Vérifier avant validation (liste limitée)"
+
+#: inc/admin-pages.php
+msgid "See what needs attention, understand why, and improve one page at a time."
+msgstr "Identifiez les points à améliorer et leur utilité. Améliorez vos pages pas à pas."
+
+#: parts/admin/page.php
+msgid "Settings categories"
+msgstr "Catégories de réglages"
+
+#: inc/admin-pages.php
+msgid "Start with your website details. Technical options are available when you need them."
+msgstr "Commencez par les informations de votre site. Les options techniques restent accessibles au besoin."
+
+#: assets/js/pages.js
+msgid "The page could not be loaded. Please try again."
+msgstr "La page n’a pas pu être chargée. Réessayez."
+
+#: parts/admin/overview.php
+msgid "These checks describe your website settings and content. They do not confirm Google indexing or rankings."
+msgstr "Ces vérifications portent sur les réglages et contenus du site. Elles ne confirment ni l’indexation Google ni le classement."
+
+#: parts/admin/pages-ai.php
+msgid "This list shows up to 200 pages per draft type. Drafts never publish automatically."
+msgstr "Cette liste affiche jusqu’à 200 pages par type de brouillon. Aucun brouillon n’est publié automatiquement."
+
+#: parts/admin/pages-sheet.php
+msgid "Title in search results"
+msgstr "Titre dans les résultats de recherche"
+
+#: parts/admin/pages-sheet.php
+msgid "Turn off for pages that should not appear in search results."
+msgstr "Désactivez pour les pages qui ne doivent pas apparaître dans les résultats de recherche."
+
+#: parts/admin/pages-sheet.php
+msgid "Type of page"
+msgstr "Type de page"
+
+#: assets/js/settings.js
+msgid "Unsaved changes"
+msgstr "Modifications non enregistrées"
+
+#: inc/admin-pages.php
+msgid "Website"
+msgstr "Site web"
+
+#: inc/admin-pages.php
+msgid "Website summary for AI"
+msgstr "Résumé du site pour l’IA"
+
+#: parts/admin/pages-sheet.php
+msgid "Write a clear title and a helpful description. Check the preview, then save. The preview is an example; search engines may display different text."
+msgstr "Rédigez un titre clair et une description utile. Vérifiez l’aperçu, puis enregistrez. L’aperçu est un exemple ; les moteurs peuvent afficher un autre texte."
+
+#: parts/admin/overview.php
+msgid "Your next steps"
+msgstr "Vos prochaines étapes"
+
+#: parts/admin/overview.php
+msgid "allowed in search engines"
+msgstr "autorisées dans les moteurs"
+
+#: parts/admin/overview.php
+msgid "excluded from search"
+msgstr "exclues de la recherche"
+
+#: parts/admin/tab-import.php
+msgid "Back up your settings"
+msgstr "Sauvegarder les réglages"
+
+#: parts/admin/tab-import.php
+msgid "Download your settings before making larger changes. API keys and licence secrets are excluded. This export does not include page content or individual page SEO fields."
+msgstr "Téléchargez les réglages avant des changements importants. Les clés API et secrets de licence sont exclus. Le contenu et les champs SEO des pages ne sont pas inclus."
+
+#: parts/admin/tab-import.php
+msgid "Export settings"
+msgstr "Exporter les réglages"
+
+#: inc/class-rest.php
+msgid "There is no saved SEO change to undo."
+msgstr "Aucune modification SEO enregistrée à annuler."
+
+#: inc/class-rest.php
+msgid "These fields have changed since. Open the page to review them instead."
+msgstr "Ces champs ont été modifiés depuis. Ouvrez la page pour les vérifier."
+
+#: parts/admin/overview.php
+msgid "Undo last SEO change"
+msgstr "Annuler la dernière modification SEO"
+
+#: inc/class-rest.php
+msgid "You may not edit this page."
+msgstr "Vous ne pouvez pas modifier cette page."
+
+#: inc/class-rest.php
+msgid "A field contains invalid or overly long text. Shorten it and try again."
+msgstr "Un champ contient un texte invalide ou trop long. Raccourcissez-le et réessayez."

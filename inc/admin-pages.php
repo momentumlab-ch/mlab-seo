@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @return array<string,array{title:string,menu:string,intro:string,segments:array<string,array{label:string,part:string,keys?:string[],after?:string,admin?:bool}>}>
  */
-function mlab_seo_admin_pages(): array {
+function mlab_seo_admin_legacy_pages(): array {
 	return array(
 		'mlab-seo'           => array(
 			'title'    => __( 'Overview', 'mlab-seo' ),
@@ -233,4 +233,55 @@ function mlab_seo_admin_page_setup(): array {
 			),
 		),
 	);
+}
+
+/**
+ * Three primary workspaces. Legacy definitions remain available to existing form/API clients.
+ * Setting keys and storage are unchanged; only navigation and wording change.
+ *
+ * @return array
+ */
+function mlab_seo_admin_pages(): array {
+	$pages = mlab_seo_admin_legacy_pages();
+	$search = $pages['mlab-seo-search']['segments'];
+	$crawlers = $pages['mlab-seo-ai']['segments'];
+	$settings = $pages['mlab-seo-settings']['segments'];
+	$pages['mlab-seo']['title'] = __( 'Everything important at a glance', 'mlab-seo' );
+	$pages['mlab-seo']['intro'] = __( 'See what needs attention, understand why, and improve one page at a time.', 'mlab-seo' );
+	$pages['mlab-seo-pages']['title'] = __( 'Content', 'mlab-seo' );
+	$pages['mlab-seo-pages']['menu'] = __( 'Content', 'mlab-seo' );
+	$pages['mlab-seo-pages']['segments']['content']['label'] = __( 'Checks', 'mlab-seo' );
+	$pages['mlab-seo-pages']['segments']['ai']['label'] = __( 'AI drafts', 'mlab-seo' );
+	$pages['mlab-seo-pages']['segments']['visibility'] = $crawlers['visibility'];
+	$pages['mlab-seo-pages']['segments']['visibility']['label'] = __( 'Answers for AI search', 'mlab-seo' );
+	$groups = array(
+		'website' => __( 'Website', 'mlab-seo' ),
+		'search' => __( 'Search engines', 'mlab-seo' ),
+		'ai' => __( 'AI assistance', 'mlab-seo' ),
+		'advanced' => __( 'Advanced', 'mlab-seo' ),
+	);
+	$sections = array(
+		'website' => array( 'home' => $search['home'], 'publisher' => $search['publisher'], 'languages' => $settings['languages'] ),
+		'search' => array( 'templates' => $search['templates'], 'sitemap' => $pages['mlab-seo-sitemap']['segments']['sitemap'], 'crawlers' => $crawlers['crawlers'], 'robots' => $crawlers['robots'], 'llms' => $crawlers['llms'], 'indexnow' => $crawlers['indexnow'], 'verify' => $settings['verify'] ),
+		'ai' => array( 'ai' => $settings['ai'] ),
+		'advanced' => array( 'general' => $settings['general'], 'schema' => $search['schema'], 'redirects' => $pages['mlab-seo-redirects']['segments']['redirects'], 'import' => $settings['import'], 'license' => $settings['license'] ),
+	);
+	$pages['mlab-seo-settings']['intro'] = __( 'Start with your website details. Technical options are available when you need them.', 'mlab-seo' );
+	$pages['mlab-seo-settings']['groups'] = $groups;
+	$pages['mlab-seo-settings']['segments'] = array();
+	foreach ( $sections as $group => $segments ) {
+		foreach ( $segments as $key => $segment ) {
+			$segment['group'] = $group;
+			$pages['mlab-seo-settings']['segments'][ $key ] = $segment;
+		}
+	}
+	$pages['mlab-seo-settings']['segments']['home']['label'] = __( 'Name and search preview', 'mlab-seo' );
+	$pages['mlab-seo-settings']['segments']['templates']['label'] = __( 'Defaults for pages', 'mlab-seo' );
+	$pages['mlab-seo-settings']['segments']['crawlers']['label'] = __( 'Access for AI services', 'mlab-seo' );
+	$pages['mlab-seo-settings']['segments']['llms']['label'] = __( 'Website summary for AI', 'mlab-seo' );
+	foreach ( $pages as $slug => &$page ) {
+		$page['hidden'] = ! in_array( $slug, array( 'mlab-seo', 'mlab-seo-pages', 'mlab-seo-settings' ), true );
+	}
+	unset( $page );
+	return $pages;
 }

@@ -247,7 +247,7 @@ fieldset[disabled] textarea { cursor: not-allowed; }
 }
 .mlab-seo-app {
 	max-width: 1080px; color: var(--ms-text); font-size: 14px;
-	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+	font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 .mlab-seo-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 16px 0 20px; flex-wrap: wrap; }
 .mlab-seo-app h1 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; padding: 0; }
@@ -451,3 +451,35 @@ fieldset[disabled] textarea { cursor: not-allowed; }
 .mlab-seo-ai-list { list-style: none; margin: 8px 0 12px; padding: 0; }
 .mlab-seo-ai-list li { padding: 10px 0; border-top: 1px solid var(--ms-sep); }
 .mlab-seo-ai-list small { color: var(--ms-text-2); }
+
+/* Clear workflows: the same hierarchy as the approved prototype. Admin only. */
+@font-face { font-family: "Montserrat"; src: url("../fonts/montserrat-regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Montserrat"; src: url("../fonts/montserrat-bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+.mlab-seo-app { --ms-blue: #805e21; --ms-radius: 12px; max-width: 1280px; padding: 16px 22px 28px; font-size: 16px; line-height: 1.6; }
+.mlab-seo-app .mlab-seo-card, .mlab-seo-app .mlab-seo-group, .mlab-seo-app .form-table, .mlab-seo-app .widefat { border: 1px solid #e4e6eb; box-shadow: none; }
+.mlab-seo-head { margin-bottom: 28px; align-items: center; }
+.mlab-seo-head__intro { font-size: 14px; max-width: 760px; }
+.mlab-seo-nav a { padding: 12px 20px; font-size: 15px; }
+.mlab-seo-nav a[aria-current] { font-weight: 700; }
+.mlab-seo-groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 18px; }
+.mlab-seo-groups a { color: #525b68; text-decoration: none; border-radius: 8px; padding: 11px 18px; font-size: 14px; }
+.mlab-seo-groups a[aria-current] { background: #e8eaee; color: #242830; font-weight: 700; }
+.mlab-seo-seg { background: transparent; gap: 8px; border-bottom: 1px solid #e4e6eb; border-radius: 0; width: 100%; }
+.mlab-seo-seg a { font-size: 14px; padding: 10px 13px; }
+.mlab-seo-seg a[aria-current] { background: white; box-shadow: none; color: #805e21; font-weight: 700; }
+.mlab-seo-summary .mlab-seo-card { text-decoration: none; color: #242830; padding: 24px; display: flex; flex-direction: column; gap: 5px; }
+.mlab-seo-summary .mlab-seo-card:hover { border-color: #ae8a45; }
+.mlab-seo-summary span { font-size: 14px; font-weight: 700; }
+.mlab-seo-summary b { font-size: 36px; line-height: 1.5; }
+.mlab-seo-summary small { color: #687180; font-size: 12px; }
+.mlab-seo-app .mlab-seo-btn, .mlab-seo-app .button, .mlab-seo-sheet .mlab-seo-btn { min-height: 44px; padding: 10px 16px; font-size: 14px; border-radius: 8px; }
+.mlab-seo-app .mlab-seo-btn.is-primary, .mlab-seo-app .button-primary, .mlab-seo-sheet .mlab-seo-btn.is-primary { background: #242830; border-color: #242830; color: white; }
+.mlab-seo-js .mlab-seo-autosave .mlab-seo-submit { display: block; }
+.mlab-seo-app input, .mlab-seo-app textarea, .mlab-seo-app select { font-size: 14px; }
+.mlab-seo-app .description, .mlab-seo-hint, .mlab-seo-row__label small { font-size: 14px; }
+.mlab-seo-app a:focus-visible, .mlab-seo-app button:focus-visible, .mlab-seo-sheet :focus-visible { outline: 3px solid #96702b; outline-offset: 3px; }
+.mlab-seo-editor-help { grid-column: 1 / -1; margin: 0; font-size: 14px; color: #687180; }
+.mlab-seo-sheet { font-family: "Montserrat", system-ui, sans-serif; }
+.mlab-seo-app .mlab-seo-saved { font-size: 14px; padding: 12px 18px; border-radius: 9px; }
+@media (prefers-reduced-motion: reduce) { .mlab-seo-app *, .mlab-seo-sheet * { animation: none !important; transition: none !important; } }
+@media (max-width: 782px) { .mlab-seo-app { padding: 8px 0 20px; } .mlab-seo-summary { grid-template-columns: 1fr; } .mlab-seo-groups { gap: 3px; } .mlab-seo-groups a { padding: 10px 12px; } .mlab-seo-nav a { padding: 12px 14px; } }

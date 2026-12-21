@@ -18,6 +18,10 @@
 	var form = sheet.querySelector( 'form' );
 	var current = null;
 	var opener = null;
+	var baseline = '';
+	var session = 0;
+	var saving = false;
+	var usedDraft = false;
 
 	function fetchPosts( ids ) {
 		return wp.apiFetch( { path: '/mlab-seo/v1/posts?' + ids.map( function ( id ) {
@@ -33,16 +37,16 @@
 
 	function values() {
 		return {
-			title: form.title.value,
-			description: form.description.value,
-			focus: form.focus.value,
-			noindex: form.index.checked ? 0 : 1,
-			llms: form.llms.value,
-			canonical: form.canonical.value,
-			page_type: form.page_type.value,
-			breadcrumb: form.breadcrumb.value,
-			og_title: form.og_title.value,
-			og_desc: form.og_desc.value
+			title: form.elements.namedItem( 'title' ).value,
+			description: form.elements.namedItem( 'description' ).value,
+			focus: form.elements.namedItem( 'focus' ).value,
+			noindex: form.elements.namedItem( 'index' ).checked ? 0 : 1,
+			llms: form.elements.namedItem( 'llms' ).value,
+			canonical: form.elements.namedItem( 'canonical' ).value,
+			page_type: form.elements.namedItem( 'page_type' ).value,
+			breadcrumb: form.elements.namedItem( 'breadcrumb' ).value,
+			og_title: form.elements.namedItem( 'og_title' ).value,
+			og_desc: form.elements.namedItem( 'og_desc' ).value
 		};
 	}
 
@@ -79,6 +83,7 @@
 
 	/* Previews, meters and check, on every change. */
 	function update() {
+		if ( ! current ) { return; }
 		var post = current;
 		var v = values();
 		var data = input( post, v );
@@ -115,42 +120,64 @@
 		var f = post.fields;
 		current = post;
 		[ 'title', 'description', 'focus', 'llms', 'canonical', 'page_type', 'breadcrumb', 'og_title', 'og_desc' ].forEach( function ( key ) {
-			form[ key ].value = f[ key ] || '';
+			form.elements.namedItem( key ).value = f[ key ] || '';
 		} );
-		form.index.checked = ! f.noindex;
-		form.title.placeholder = post.fallback.title;
-		form.description.placeholder = post.fallback.description;
+		form.elements.namedItem( 'index' ).checked = ! f.noindex;
+		form.elements.namedItem( 'title' ).placeholder = post.fallback.title;
+		form.elements.namedItem( 'description' ).placeholder = post.fallback.description;
 		show( 'name', post.name );
 		show( 'site', cfg.siteName || '' );
 		show( 'host', cfg.homeUrl.replace( /^https?:\/\//, '' ).replace( /\/.*$/, '' ) );
 		show( 'date', post.date ? post.date + ' — ' : '' );
 		sheet.querySelector( '[data-href="edit"]' ).href = post.edit;
 		aiRender( post.aiDraft || [] );
+		usedDraft = false;
+		var aiButton = sheet.querySelector( '[data-ai-write]' );
+		if ( aiButton ) { aiButton.disabled = false; aiButton.textContent = __( 'Write with AI', 'mlab-seo' ); }
 		sheet.querySelector( '[data-image]' ).style.backgroundImage = post.image ? 'url("' + encodeURI( post.image ) + '")' : '';
 		update();
+		baseline = JSON.stringify( values() );
 	}
 
 	function open( id ) {
+		if ( saving || ( ! sheet.hidden && ! close() ) ) { return; }
 		opener = document.activeElement;
+		var request = ++session;
+		current = null;
 		scrim.hidden = false;
 		sheet.hidden = false;
+		form.hidden = true;
+		sheet.querySelector( '[data-save]' ).disabled = true;
 		show( 'name', __( 'Loading …', 'mlab-seo' ) );
+		sheet.querySelector( '[data-close]' ).focus();
 		fetchPosts( [ id ] ).then( function ( posts ) {
-			if ( posts[ 0 ] ) {
-				fill( posts[ 0 ] );
-				form.title.focus();
-			}
+			if ( request !== session || sheet.hidden ) { return; }
+			if ( ! posts[ 0 ] ) { throw new Error( __( 'The page is no longer available for editing.', 'mlab-seo' ) ); }
+			fill( posts[ 0 ] );
+			form.hidden = false;
+			sheet.querySelector( '[data-save]' ).disabled = false;
+			form.elements.namedItem( 'title' ).focus();
+		} ).catch( function ( err ) {
+			if ( request !== session ) { return; }
+			close( true );
+			notify( 'error', err.message || __( 'The page could not be loaded. Please try again.', 'mlab-seo' ) );
 		} );
 	}
 
-	function close() {
+	function isDirty() { return current && JSON.stringify( values() ) !== baseline; }
+	function close( force ) {
+		if ( saving ) { return false; }
+		if ( ! force && isDirty() && ! window.confirm( __( 'Discard unsaved changes?', 'mlab-seo' ) ) ) { return false; }
+		++session;
 		scrim.hidden = true;
 		sheet.hidden = true;
 		current = null;
-		if ( opener ) {
-			opener.focus();
-		}
+		if ( opener ) { opener.focus(); }
+		return true;
 	}
+	window.addEventListener( 'beforeunload', function ( e ) {
+		if ( isDirty() || saving ) { e.preventDefault(); e.returnValue = ''; }
+	} );
 
 	function rowState( id, post ) {
 		var row = document.querySelector( 'tr[data-id="' + id + '"]' );
@@ -208,10 +235,10 @@
 			use.className = 'mlab-seo-btn';
 			use.textContent = __( 'Use these texts', 'mlab-seo' );
 			use.addEventListener( 'click', function () {
-				form.title.value = v.title;
-				form.description.value = v.description;
+				form.elements.namedItem( 'title' ).value = v.title;
+				form.elements.namedItem( 'description' ).value = v.description;
 				update();
-				aiDiscard();
+				usedDraft = true;
 				aiList.textContent = '';
 				var done = document.createElement( 'li' );
 				done.textContent = __( 'The texts are in the fields. Press Save to approve them.', 'mlab-seo' );
@@ -221,48 +248,60 @@
 			aiList.appendChild( li );
 		} );
 	}
-	function aiDiscard() {
-		wp.apiFetch( { path: '/mlab-seo/v1/ai/discard', method: 'POST', data: { post_id: current.id } } );
+	function aiDiscard( id ) {
+		return wp.apiFetch( { path: '/mlab-seo/v1/ai/discard', method: 'POST', data: { post_id: id } } ).catch( function () {} );
 	}
 	function aiWrite() {
+		if ( ! current || saving ) { return; }
+		var request = session;
 		var button = sheet.querySelector( '[data-ai-write]' );
 		button.disabled = true;
 		button.textContent = __( 'Writing …', 'mlab-seo' );
 		wp.apiFetch( { path: '/mlab-seo/v1/ai/write', method: 'POST', data: { post_id: current.id } } ).then( function ( r ) {
-			aiRender( r.variants );
+			if ( request === session && ! sheet.hidden ) { aiRender( r.variants ); }
 		} ).catch( function ( err ) {
-			notify( 'error', ( err && err.message ) || __( 'The AI could not write a draft. Please try again.', 'mlab-seo' ) );
+			if ( request === session ) { notify( 'error', ( err && err.message ) || __( 'The AI could not write a draft. Please try again.', 'mlab-seo' ) ); }
 		} ).then( function () {
+			if ( request !== session ) { return; }
 			button.disabled = false;
 			button.textContent = __( 'Write with AI', 'mlab-seo' );
 		} );
 	}
 
 	function save() {
+		if ( ! current || saving ) { return; }
 		var v = values();
 		v.score = update().score;
 		var button = sheet.querySelector( '[data-save]' );
 		button.disabled = true;
 		var name = current.name;
+		var id = current.id;
+		saving = true;
+		form.querySelectorAll( 'input, textarea, select, button' ).forEach( function ( el ) { el.disabled = true; } );
 		notify( 'saving', __( 'Saving …', 'mlab-seo' ) );
-		saveFields( current.id, v ).then( function () {
-			close();
+		saveFields( id, v ).then( function () {
+			saving = false;
+			if ( usedDraft ) { aiDiscard( id ); }
+			close( true );
 			/* translators: %s: title of the page. */
 			notify( 'ok', __( 'Saved: %s', 'mlab-seo' ).replace( '%s', name ) );
 		} ).catch( function ( err ) {
 			notify( 'error', __( 'Not saved.', 'mlab-seo' ) + ' ' + ( ( err && err.message ) || __( 'Please try again.', 'mlab-seo' ) ) );
 		} ).then( function () {
+			saving = false;
 			button.disabled = false;
+			form.querySelectorAll( 'input, textarea, select, button' ).forEach( function ( el ) { el.disabled = false; } );
 		} );
 	}
 
 	/* Description suggestion from the start of the page text, cut at a word. */
 	function suggest() {
+		if ( ! current || saving ) { return; }
 		var text = A.plainText( current.content );
 		if ( text.length > 155 ) {
 			text = text.slice( 0, 155 ).replace( /\s+\S*$/, '' ) + ' …';
 		}
-		form.description.value = text;
+		form.elements.namedItem( 'description' ).value = text;
 		update();
 	}
 
@@ -298,8 +337,12 @@
 		if ( 'Enter' === e.key && row && e.target === row ) {
 			open( row.getAttribute( 'data-id' ) );
 		}
-		if ( 'Escape' === e.key && ! sheet.hidden ) {
-			close();
+		if ( 'Escape' === e.key && ! sheet.hidden ) { e.preventDefault(); close(); }
+		if ( 'Tab' === e.key && ! sheet.hidden ) {
+			var items = Array.prototype.filter.call( sheet.querySelectorAll( 'button, a[href], input, textarea, select, summary' ), function ( el ) { return ! el.disabled && el.getClientRects().length; } );
+			var first = items[ 0 ], last = items[ items.length - 1 ];
+			if ( e.shiftKey && document.activeElement === first ) { e.preventDefault(); last.focus(); }
+			if ( ! e.shiftKey && document.activeElement === last ) { e.preventDefault(); first.focus(); }
 		}
 	} );
 	form.addEventListener( 'input', update );

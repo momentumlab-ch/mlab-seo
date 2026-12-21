@@ -4,7 +4,7 @@ The extension focuses on useful, accessible content, consistent business identit
 
 ## Workflow
 
-1. Open **SEO → AI & crawlers → AEO & GEO**, or **AEO & GEO** in a page's SEO box.
+1. Open **SEO → Content → Answers for AI search**, or **AEO & GEO** in a page's SEO box.
 2. Review publication, noindex, snippet permissions and canonical ownership. These are saved settings, not a live indexing/firewall audit. The existing crawler access check remains a separate opt-in action and does not authenticate crawler IPs.
 3. Answer visitors' actual questions. The optional **Answer & sources** Gutenberg block shows the answer and references publicly. The existing FAQ block remains available. There is no minimum word count for eligibility.
 4. Add a review date only after checking facts. This is displayed for the answer and never automatically asserted for the entire page.

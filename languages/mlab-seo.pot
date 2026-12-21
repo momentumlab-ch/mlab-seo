@@ -3498,3 +3498,207 @@ msgstr ""
 #: inc/class-visibility.php
 msgid "nosnippet limits previews. Also check HTTP headers, CDN rules and any data-nosnippet attributes on the live page."
 msgstr ""
+
+#: parts/admin/overview.php
+msgid "%1$d pages allowed in search engines, %2$d not checked yet."
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "AI assistance"
+msgstr ""
+
+#: inc/admin-pages.php parts/admin/overview.php
+msgid "AI drafts"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "AI only suggests text. Check its accuracy before saving."
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Access for AI services"
+msgstr ""
+
+#: parts/admin/pages-ai.php
+msgid "An answer draft is ready. Open the page editor to review its facts and sources before inserting it."
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Answers for AI search"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Check your pages"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Checks"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Concrete next steps below"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Content"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Defaults for pages"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Description in search results"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Detailed checks and technical status"
+msgstr ""
+
+#: assets/js/pages.js
+msgid "Discard unsaved changes?"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Empty: use the search description"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Everything important at a glance"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Include in the website summary for AI"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Main search term"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Name and search preview"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Name in the navigation path"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Needs attention"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Open and improve your pages"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Original address of this content"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Published pages"
+msgstr ""
+
+#: parts/admin/pages-ai.php
+msgid "Review answer draft"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Review suggestions before approving (limited list)"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "See what needs attention, understand why, and improve one page at a time."
+msgstr ""
+
+#: parts/admin/page.php
+msgid "Settings categories"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Start with your website details. Technical options are available when you need them."
+msgstr ""
+
+#: assets/js/pages.js
+msgid "The page could not be loaded. Please try again."
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "These checks describe your website settings and content. They do not confirm Google indexing or rankings."
+msgstr ""
+
+#: parts/admin/pages-ai.php
+msgid "This list shows up to 200 pages per draft type. Drafts never publish automatically."
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Title in search results"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Turn off for pages that should not appear in search results."
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Type of page"
+msgstr ""
+
+#: assets/js/settings.js
+msgid "Unsaved changes"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Website"
+msgstr ""
+
+#: inc/admin-pages.php
+msgid "Website summary for AI"
+msgstr ""
+
+#: parts/admin/pages-sheet.php
+msgid "Write a clear title and a helpful description. Check the preview, then save. The preview is an example; search engines may display different text."
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Your next steps"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "allowed in search engines"
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "excluded from search"
+msgstr ""
+
+#: parts/admin/tab-import.php
+msgid "Back up your settings"
+msgstr ""
+
+#: parts/admin/tab-import.php
+msgid "Download your settings before making larger changes. API keys and licence secrets are excluded. This export does not include page content or individual page SEO fields."
+msgstr ""
+
+#: parts/admin/tab-import.php
+msgid "Export settings"
+msgstr ""
+
+#: inc/class-rest.php
+msgid "There is no saved SEO change to undo."
+msgstr ""
+
+#: inc/class-rest.php
+msgid "These fields have changed since. Open the page to review them instead."
+msgstr ""
+
+#: parts/admin/overview.php
+msgid "Undo last SEO change"
+msgstr ""
+
+#: inc/class-rest.php
+msgid "You may not edit this page."
+msgstr ""
+
+#: inc/class-rest.php
+msgid "A field contains invalid or overly long text. Shorten it and try again."
+msgstr ""

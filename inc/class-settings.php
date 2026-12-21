@@ -156,6 +156,17 @@ final class Settings {
 	}
 
 	/**
+	 * Portable settings backup. Reads stored values, never the active language's filtered texts.
+	 *
+	 * @return array
+	 */
+	public static function export() {
+		$settings = array_intersect_key( self::stored(), self::defaults() );
+		unset( $settings['indexnow_key'] );
+		return array( 'plugin' => 'mlab-seo', 'version' => MLAB_SEO_VERSION, 'settings' => $settings );
+	}
+
+	/**
 	 * Site name used in titles and schema.
 	 *
 	 * @return string

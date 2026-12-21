@@ -31,6 +31,9 @@ final class Rest {
 	 */
 	const MAX_BATCH = 50;
 
+	/** Bounded, protected history of edits made through the page sheet. */
+	const HISTORY = '_mlab_seo_history';
+
 	/**
 	 * Registers hooks.
 	 */
@@ -81,6 +84,11 @@ final class Rest {
 				),
 			)
 		);
+		register_rest_route( self::NS, '/posts/(?P<id>\d+)/undo', array(
+			'methods' => \WP_REST_Server::CREATABLE,
+			'callback' => fn ( $request ) => self::undo( (int) $request['id'] ),
+			'permission_callback' => fn ( $request ) => self::can_edit( (int) $request['id'] ),
+		) );
 		register_rest_route(
 			self::NS,
 			'/posts/(?P<id>\d+)',
@@ -151,17 +159,71 @@ final class Rest {
 	 * Saves fields of one page.
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function save_post( $request ) {
 		$id     = (int) $request['id'];
 		$fields = is_array( $request['fields'] ) ? $request['fields'] : array();
-		foreach ( array_intersect_key( $fields, array_flip( self::SHEET_FIELDS ) ) as $field => $value ) {
+		$allowed = array_intersect_key( $fields, array_flip( self::SHEET_FIELDS ) );
+		foreach ( $allowed as $value ) {
+			if ( ! is_scalar( $value ) || ( is_string( $value ) && mb_strlen( $value ) > 10000 ) ) {
+				return new \WP_Error( 'mlab_seo_field', __( 'A field contains invalid or overly long text. Shorten it and try again.', 'mlab-seo' ), array( 'status' => 400 ) );
+			}
+		}
+		$before = array();
+		foreach ( array_keys( $allowed ) as $field ) { $before[ $field ] = Post_Meta::get( $id, $field ); }
+		foreach ( $allowed as $field => $value ) {
 			Meta_Box::store( $id, $field, Post_Meta::sanitize_field( $field, is_scalar( $value ) ? $value : '' ) );
+		}
+		$after = array();
+		foreach ( array_keys( $before ) as $field ) { $after[ $field ] = Post_Meta::get( $id, $field ); }
+		if ( $before !== $after && array_diff_key( $allowed, array( 'score' => true ) ) ) {
+			$history = self::history( $id );
+			$history[] = array( 'before' => $before, 'after' => $after, 'time' => time(), 'user' => get_current_user_id() );
+			update_post_meta( $id, self::HISTORY, wp_slash( array_slice( $history, -10 ) ) );
 		}
 		Dashboard::flush_cache();
 		Crawlers::flush_cache();
 		return rest_ensure_response( self::post_data( get_post( $id ) ) );
+	}
+
+	/**
+	 * Last ten sheet edits; not registered for public REST access.
+	 *
+	 * @param int $id Page ID.
+	 * @return array
+	 */
+	public static function history( $id ) {
+		$value = get_post_meta( $id, self::HISTORY, true );
+		return is_array( $value ) ? array_slice( $value, -10 ) : array();
+	}
+
+	/**
+	 * Restore the last sheet edit only if the affected fields still match that edit.
+	 *
+	 * @param int $id Page ID.
+	 * @return array|\WP_Error
+	 */
+	public static function undo( $id ) {
+		if ( ! self::can_edit( $id ) ) {
+			return new \WP_Error( 'mlab_seo_forbidden', __( 'You may not edit this page.', 'mlab-seo' ), array( 'status' => 403 ) );
+		}
+		$history = self::history( $id );
+		$last = end( $history );
+		if ( ! $last || empty( $last['before'] ) || ! is_array( $last['after'] ?? null ) ) {
+			return new \WP_Error( 'mlab_seo_history', __( 'There is no saved SEO change to undo.', 'mlab-seo' ), array( 'status' => 409 ) );
+		}
+		foreach ( $last['after'] as $field => $value ) {
+			if ( ! in_array( $field, self::SHEET_FIELDS, true ) || Post_Meta::get( $id, $field ) !== $value ) {
+				return new \WP_Error( 'mlab_seo_history_changed', __( 'These fields have changed since. Open the page to review them instead.', 'mlab-seo' ), array( 'status' => 409 ) );
+			}
+		}
+		foreach ( array_intersect_key( $last['before'], array_flip( self::SHEET_FIELDS ) ) as $field => $value ) {
+			Meta_Box::store( $id, $field, Post_Meta::sanitize_field( $field, $value ) );
+		}
+		array_pop( $history );
+		update_post_meta( $id, self::HISTORY, wp_slash( $history ) );
+		return array( 'saved' => true );
 	}
 
 	/**

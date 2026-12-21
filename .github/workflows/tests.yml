@@ -2,7 +2,7 @@ name: Tests
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'feat/clear-workflows']
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install isolated WordPress test runner
-        run: npm install --prefix "$RUNNER_TEMP/mlab-runner" @wp-playground/cli@3.1.72
+        run: npm install --prefix "$RUNNER_TEMP/mlab-runner" @wp-playground/cli@3.1.72 jsdom@26.1.0 jquery@3.7.1
       - name: Check JavaScript syntax
         run: find assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Editor workflow tests
@@ -33,5 +33,9 @@ jobs:
           --php=${{ matrix.php }} --wp=${{ matrix.wp }}
           --mount="$GITHUB_WORKSPACE:/wordpress/wp-content/plugins/mlab-seo"
           --blueprint=tests/blueprint.json
+      - name: Settings and editor regression tests
+        env:
+          NODE_PATH: ${{ runner.temp }}/mlab-runner/node_modules
+        run: node tests/workflows.test.cjs
       - name: Show integration result
         run: cat tests/*.result.json

@@ -101,6 +101,43 @@ verify( Multilingual::post_language( $id ) === 'en', 'SEO drafts retain the post
 
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 set_current_screen( 'toplevel_page_mlab-seo' );
+// Core dispatch must find hidden pages, not merely render their template directly.
+global $pagenow, $plugin_page, $parent_file, $menu, $submenu, $_wp_menu_nopriv, $_wp_submenu_nopriv;
+$_wp_menu_nopriv = $_wp_menu_nopriv ?? array();
+$_wp_submenu_nopriv = $_wp_submenu_nopriv ?? array();
+$old_route = array( $pagenow ?? null, $plugin_page ?? null, $parent_file ?? null );
+( new Admin() )->menu();
+$seo_menu = array_column( $submenu[ Admin::PAGE ], 2 );
+verify( $seo_menu === array( 'mlab-seo', 'mlab-seo-pages', 'mlab-seo-settings' ), 'only three SEO submenu entries are visible' );
+$pagenow = 'admin.php';
+foreach ( array_keys( $pages ) as $route ) {
+	$plugin_page = $route;
+	$parent_file = '';
+	verify( null !== get_plugin_page_hook( $route, 'admin.php' ), 'WordPress dispatch resolves screen: ' . $route );
+	verify( user_can_access_admin_page(), 'administrator can access registered screen: ' . $route );
+	if ( function_exists( 'wp_admin_page_exists' ) ) {
+		verify( wp_admin_page_exists(), 'WordPress recognises registered screen: ' . $route );
+	}
+}
+foreach ( array_keys( $pages['mlab-seo-setup']['segments'] ) as $step ) {
+	$_GET['page'] = 'mlab-seo-setup';
+	$_GET['segment'] = $step;
+	ob_start(); ( new Admin() )->render(); $setup_html = ob_get_clean();
+	verify( str_contains( $setup_html, 'id="mlab-seo-' . $step . '"' ), 'setup step renders through public callback: ' . $step );
+}
+$old_nopriv = array( $_wp_menu_nopriv, $_wp_submenu_nopriv );
+wp_set_current_user( get_user_by( 'login', 'aeo_subscriber' )->ID );
+( new Admin() )->menu();
+$plugin_page = 'mlab-seo-setup';
+$parent_file = '';
+verify( ! user_can_access_admin_page(), 'hidden setup route still denies a subscriber' );
+ob_start(); ( new Admin() )->render(); $denied_setup = ob_get_clean();
+verify( '' === $denied_setup, 'setup callback retains capability check' );
+wp_set_current_user( 1 );
+list( $_wp_menu_nopriv, $_wp_submenu_nopriv ) = $old_nopriv;
+unset( $_GET['page'], $_GET['segment'] );
+list( $pagenow, $plugin_page, $parent_file ) = $old_route;
+
 foreach ( $visible as $workspace ) {
 	foreach ( array_keys( $pages[ $workspace ]['segments'] ) as $part_key ) {
 		$_GET['segment'] = $part_key;

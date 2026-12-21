@@ -123,6 +123,10 @@ function mlab_seo_admin_page_ai(): array {
 		'menu'     => __( 'AI & crawlers', 'mlab-seo' ),
 		'intro'    => __( 'Who may read the website, and what AI assistants learn about it.', 'mlab-seo' ),
 		'segments' => array(
+			'visibility' => array(
+				'label' => __( 'AEO & GEO', 'mlab-seo' ),
+				'part'  => 'ai-visibility',
+			),
 			'crawlers' => array(
 				'label' => __( 'Crawlers', 'mlab-seo' ),
 				'part'  => 'ai-crawlers',

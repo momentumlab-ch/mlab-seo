@@ -58,6 +58,9 @@ final class Content_Audit {
 	 */
 	public static function words( $post ) {
 		$text = excerpt_remove_blocks( Context::strip_shortcodes( $post->post_content ) );
+		foreach ( Answer::collect( parse_blocks( $post->post_content ) ) as $answer ) {
+			$text .= ' ' . $answer['heading'] . ' ' . $answer['answer'];
+		}
 		foreach ( FAQ::for_post( $post->ID ) as $item ) {
 			$text .= ' ' . $item['question'] . ' ' . $item['answer'];
 		}

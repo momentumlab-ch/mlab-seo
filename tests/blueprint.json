@@ -1,0 +1,8 @@
+{
+  "steps": [
+    {
+      "step": "runPHP",
+      "code": "<?php define('WP_DEBUG', true); define('WP_DEBUG_DISPLAY', true); define('WP_DISABLE_FATAL_ERROR_HANDLER', true); try { require '/wordpress/wp-content/plugins/mlab-seo/tests/lint.php'; require '/wordpress/wp-content/plugins/mlab-seo/tests/integration.php'; } catch (Throwable $e) { echo $e->getMessage() . \"\\n\" . $e->getTraceAsString(); exit(1); }"
+    }
+  ]
+}

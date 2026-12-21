@@ -13,7 +13,8 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included inside Admin::part(), the variables are local.
 
 ?>
-<p class="mlab-seo-hint"><?php esc_html_e( 'Writes drafts for SEO titles and descriptions with your own account at Claude or OpenAI. A draft changes nothing until a person approves it. Translations of approved texts also wait for approval. This is a Pro feature.', 'mlab-seo' ); ?></p>
+<p class="mlab-seo-hint"><?php esc_html_e( 'Writes drafts for SEO titles, descriptions, AEO/GEO answers, FAQs and content recommendations with your own Claude (Anthropic API) or OpenAI account. Nothing is published automatically. This is a Pro feature.', 'mlab-seo' ); ?></p>
+<p><?php esc_html_e( 'Claude.ai and ChatGPT subscriptions are separate from API access and billing. Use your own API key. Set spending limits at the provider too: the character allowance here is not a currency or token budget.', 'mlab-seo' ); ?></p>
 <?php if ( ! $pro ) : ?>
 	<p class="mlab-seo-hint is-note"><?php esc_html_e( 'AI writing needs Pro.', 'mlab-seo' ); ?></p>
 <?php endif; ?>
@@ -66,4 +67,5 @@ defined( 'ABSPATH' ) || exit;
 <p class="mlab-seo-hint"><?php esc_html_e( 'The key is stored encrypted with the salts of this website and only administrators can change it. For more control, define it in wp-config.php instead: MLAB_SEO_ANTHROPIC_KEY or MLAB_SEO_OPENAI_KEY.', 'mlab-seo' ); ?></p>
 
 <h2 class="mlab-seo-section"><?php esc_html_e( 'What is sent', 'mlab-seo' ); ?></h2>
+<p><?php esc_html_e( 'For AEO/GEO drafts: saved page title, language, up to 6,000 characters of saved text and up to 10 existing reference links. Request these explicitly in the page editor. Private and password-protected pages are excluded from this workflow. Inspect the page text for personal or confidential information before sending it. The provider does not browse or verify sources.', 'mlab-seo' ); ?></p>
 <p class="mlab-seo-hint"><?php esc_html_e( 'For a draft: the website name, the language, the page title, the current SEO texts, the focus keyword and the first 6,000 characters of the page text. For a translation: only the approved SEO title and description. No user data, no form entries. Please add the provider to your privacy policy. The log keeps the time, user, number of characters and result of the last 100 requests, never the texts or the key.', 'mlab-seo' ); ?></p>

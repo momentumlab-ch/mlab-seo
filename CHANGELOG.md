@@ -3,6 +3,21 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.16.0] - 2026-12-21
+
+### Added
+- AEO/GEO workspace in AI & crawlers and per-page editor checks for saved indexing/snippet/canonical settings, readable content, answer structure, sources and explicit review dates. Editorial guidance with no ranking or citation guarantees.
+- Visible Answer & sources Gutenberg block; summary and source URLs extend the existing WebPage graph without a duplicate schema graph or AI-only markup.
+- Optional Pro Claude/Anthropic and OpenAI assistance for answer drafts, FAQs and improvement notes, using existing credentials and consent. Authenticated per-post REST generation/read/discard, private draft storage, content-change checks and explicit editor insertion. No automatic publication.
+- English and German UI, including Swiss variants; existing French/Italian translations retained with English fallback for new messages.
+- Isolated WordPress/PHP integration matrix, mocked provider contracts and editor workflow regression tests.
+
+### Changed
+- Shared AI transport now serialises quota reservations across workers with an expiring database lease and a short cooldown. Fixed provider URLs, no redirects, bounded input/output/HTTP response, 45-second timeout and clear truncated-response errors. Existing models, keys and settings are preserved.
+- Unicode character accounting for new API requests. Failed requests retain their allowance reservation. Provider spending limits are still needed for currency budgets.
+- New answer content participates in existing content audits, editor checks and AI snippet context.
+- Clarified optional llms.txt status, API versus chat subscriptions, data transfer, analytics limits and editorial word-count guidance.
+
 ## [1.15.0] - 2026-11-14
 
 ### Hinzugefügt

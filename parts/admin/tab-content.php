@@ -15,7 +15,7 @@ $rows = Content_Audit::results();
 <p>
 	<?php
 	/* translators: 1: minimum number of words, 2: recommended number of words. */
-	echo esc_html( sprintf( __( 'Indexable pages with little text. Below %1$d words a page is thin: it rarely ranks and gives AI assistants nothing to quote. From about %2$d words a page can answer a question well.', 'mlab-seo' ), Content_Audit::THIN, Content_Audit::SHORT ) );
+	echo esc_html( sprintf( __( 'Pages below %1$d or %2$d words are listed for editorial review. Word counts are not ranking thresholds: short pages can fully satisfy a visitor’s need.', 'mlab-seo' ), Content_Audit::THIN, Content_Audit::SHORT ) );
 	?>
 </p>
 <p><?php esc_html_e( 'For each page: add an introduction, answers to typical questions (FAQ block) or descriptions of images and tables. Pages that only serve visitors, like a gallery without text, can also be hidden from search engines (noindex).', 'mlab-seo' ); ?></p>

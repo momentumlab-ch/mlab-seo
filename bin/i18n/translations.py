@@ -232,3 +232,6 @@ T.update({
 "Saved: %s": ("Gespeichert: %s", "Enregistré : %s", "Salvato: %s"),
 "The texts are in the fields. Press Save to approve them.": ("Die Texte stehen in den Feldern. Klicke auf «Speichern», um sie freizugeben.", "Les textes sont dans les champs. Cliquer sur « Enregistrer » pour les valider.", "I testi sono nei campi. Premi «Salva» per approvarli."),
 })
+
+from visibility import TRANSLATIONS
+T.update(TRANSLATIONS)

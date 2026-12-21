@@ -32,6 +32,12 @@ final class AI {
 	 */
 	const KEYS = 'mlab_seo_ai_keys';
 
+	/** Site-wide lease serialises quota reservations, including other PHP workers. */
+	const LOCK = 'mlab_seo_ai_request_lock';
+
+	/** AEO/GEO cooldown; existing translation batches must remain able to run sequentially. */
+	const COOLDOWN = 'mlab_seo_ai_cooldown';
+
 	/**
 	 * Default models. Both are settings, because model names change. Not checked against the provider's current list.
 	 */
@@ -284,15 +290,62 @@ final class AI {
 		if ( ! self::enabled() ) {
 			return new \WP_Error( 'mlab_seo_ai_off', __( 'AI writing is not set up. An administrator can do this under Settings › AI writing.', 'mlab-seo' ), array( 'status' => 403 ) );
 		}
-		$chars = strlen( $system ) + strlen( $user );
-		if ( self::used() + $chars > self::limit() ) {
-			return new \WP_Error( 'mlab_seo_ai_limit', __( 'The monthly limit for AI writing is reached. An administrator can raise it under Settings › AI writing.', 'mlab-seo' ), array( 'status' => 429 ) );
+		$lease = self::acquire();
+		if ( is_wp_error( $lease ) ) {
+			return $lease;
 		}
-		self::count( $chars );
-		$response = wp_remote_post( ...self::request( $system, $user ) );
-		$result   = self::answer( $response );
-		self::log( $kind, $chars, is_wp_error( $result ) ? $result->get_error_code() : 'ok' );
-		return $result;
+		try {
+			wp_cache_delete( self::USAGE, 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+			if ( 'visibility' === $kind && get_transient( self::COOLDOWN ) ) {
+				return new \WP_Error( 'mlab_seo_ai_busy', __( 'Another AI request just started. Please wait a few seconds.', 'mlab-seo' ), array( 'status' => 429 ) );
+			}
+			$chars = mb_strlen( $system ) + mb_strlen( $user );
+			if ( $chars > 30000 ) {
+				return new \WP_Error( 'mlab_seo_ai_size', __( 'This AI request is too large. Shorten the input and try again.', 'mlab-seo' ), array( 'status' => 400 ) );
+			}
+			if ( self::used() + $chars > self::limit() ) {
+				return new \WP_Error( 'mlab_seo_ai_limit', __( 'The monthly limit for AI writing is reached. An administrator can raise it under Settings › AI writing.', 'mlab-seo' ), array( 'status' => 429 ) );
+			}
+			self::count( $chars ); // Reserve before the paid request; failed requests also consume the allowance.
+			if ( 'visibility' === $kind ) {
+				set_transient( self::COOLDOWN, 1, 10 );
+			}
+			$response = wp_remote_post( ...self::request( $system, $user ) );
+			$result   = self::answer( $response );
+			self::log( $kind, $chars, is_wp_error( $result ) ? $result->get_error_code() : 'ok' );
+			return $result;
+		} finally {
+			self::release( $lease );
+		}
+	}
+
+	/**
+	 * Atomic database lease, with compare-and-delete recovery after a terminated worker.
+	 *
+	 * @return string|\WP_Error Lease value or busy error.
+	 */
+	private static function acquire() {
+		$lease = ( time() + 120 ) . ':' . wp_generate_uuid4();
+		$old   = get_option( self::LOCK );
+		if ( is_string( $old ) && (int) $old < time() ) {
+			self::release( $old );
+		}
+		if ( ! add_option( self::LOCK, $lease, '', false ) ) {
+			return new \WP_Error( 'mlab_seo_ai_busy', __( 'An AI request is already running. Please try again shortly.', 'mlab-seo' ), array( 'status' => 429 ) );
+		}
+		return $lease;
+	}
+
+	/**
+	 * Releases only the matching lease; a late request must never delete a new worker's lock.
+	 *
+	 * @param string $lease Acquired value.
+	 */
+	private static function release( $lease ) {
+		global $wpdb;
+		$wpdb->delete( $wpdb->options, array( 'option_name' => self::LOCK, 'option_value' => $lease ), array( '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Atomic compare-and-delete cannot be expressed with delete_option().
+		wp_cache_delete( self::LOCK, 'options' );
 	}
 
 	/**
@@ -322,29 +375,34 @@ final class AI {
 			return array(
 				'https://api.anthropic.com/v1/messages',
 				array(
-					'timeout' => 60,
-					'headers' => array(
+					'timeout'             => 45,
+					'redirection'         => 0,
+					'limit_response_size' => 65536,
+					'headers'             => array(
 						'x-api-key'         => self::key(),
 						'anthropic-version' => '2023-06-01',
 						'content-type'      => 'application/json',
 					),
-					'body'    => wp_json_encode( $body ),
+					'body'                => wp_json_encode( $body ),
 				),
 			);
 		}
 		return array(
 			'https://api.openai.com/v1/chat/completions',
 			array(
-				'timeout' => 60,
-				'headers' => array(
+				'timeout'             => 45,
+				'redirection'         => 0,
+				'limit_response_size' => 65536,
+				'headers'             => array(
 					'Authorization' => 'Bearer ' . self::key(),
 					'content-type'  => 'application/json',
 				),
-				'body'    => wp_json_encode(
+				'body'                => wp_json_encode(
 					array(
-						'model'           => $model,
-						'response_format' => array( 'type' => 'json_object' ),
-						'messages'        => array(
+						'model'                 => $model,
+						'max_completion_tokens' => 2000,
+						'response_format'       => array( 'type' => 'json_object' ),
+						'messages'              => array(
 							array(
 								'role'    => 'system',
 								'content' => $system,
@@ -376,12 +434,18 @@ final class AI {
 			return self::http_error( $code );
 		}
 		if ( 'claude' === self::provider() ) {
+			if ( 'max_tokens' === ( $data['stop_reason'] ?? '' ) ) {
+				return new \WP_Error( 'mlab_seo_ai_truncated', __( 'The AI draft was cut short. Try a shorter page or write the answer manually.', 'mlab-seo' ), array( 'status' => 502 ) );
+			}
 			if ( 'refusal' === ( $data['stop_reason'] ?? '' ) ) {
 				return new \WP_Error( 'mlab_seo_ai_refused', __( 'The AI provider declined this page. Write the texts yourself or try another page.', 'mlab-seo' ), array( 'status' => 422 ) );
 			}
 			$texts = array_column( array_filter( (array) ( $data['content'] ?? array() ), fn ( $block ) => 'text' === ( $block['type'] ?? '' ) ), 'text' );
 			$text  = implode( "\n", $texts );
 		} else {
+			if ( 'length' === ( $data['choices'][0]['finish_reason'] ?? '' ) ) {
+				return new \WP_Error( 'mlab_seo_ai_truncated', __( 'The AI draft was cut short. Try a shorter page or write the answer manually.', 'mlab-seo' ), array( 'status' => 502 ) );
+			}
 			$text = (string) ( $data['choices'][0]['message']['content'] ?? '' );
 		}
 		return '' !== trim( $text ) ? $text : new \WP_Error( 'mlab_seo_ai_empty', __( 'The AI provider returned no text. Please try again.', 'mlab-seo' ), array( 'status' => 502 ) );

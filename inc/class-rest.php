@@ -214,6 +214,9 @@ final class Rest {
 	 */
 	private static function analysis_content( $post ) {
 		$faq = '';
+		foreach ( Answer::collect( parse_blocks( $post->post_content ) ) as $answer ) {
+			$faq .= ' <h2>' . esc_html( $answer['heading'] ) . '</h2> <p>' . esc_html( $answer['answer'] ) . '</p> ';
+		}
 		foreach ( FAQ::for_post( $post->ID ) as $item ) {
 			$faq .= ' <h3>' . esc_html( $item['question'] ) . '</h3> <p>' . wp_strip_all_tags( $item['answer'] ) . '</p> ';
 		}

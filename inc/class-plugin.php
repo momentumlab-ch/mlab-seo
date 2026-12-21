@@ -49,6 +49,8 @@ final class Plugin {
 		( new Breadcrumbs() )->hooks();
 		( new IndexNow() )->hooks();
 		( new FAQ() )->hooks();
+		( new Answer() )->hooks();
+		( new Visibility_AI() )->hooks();
 		( new Media() )->hooks();
 		( new Hreflang() )->hooks();
 		( new Multilingual() )->hooks();

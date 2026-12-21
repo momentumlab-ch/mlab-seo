@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 ?>
 <p class="mlab-seo-hint"><?php esc_html_e( 'A short Markdown summary of the website for AI assistants (llmstxt.org). The page list is built automatically from the SEO descriptions.', 'mlab-seo' ); ?></p>
+<p><?php esc_html_e( 'Optional, experimental publishing format. Google Search does not use llms.txt to improve visibility or rankings. This is not an access control or a replacement for useful HTML, robots.txt and sitemaps.', 'mlab-seo' ); ?></p>
 <div class="mlab-seo-grid is-2">
 	<div>
 		<table class="form-table" role="presentation">

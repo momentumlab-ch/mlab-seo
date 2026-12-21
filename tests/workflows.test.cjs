@@ -20,7 +20,7 @@ function windowFor(body) {
 }
 function script(w, file) { w.eval(fs.readFileSync(path.join(root,'assets/js',file),'utf8')); }
 (async () => {
- const {dom,w} = windowFor('<button id="outside">Outside</button><table class="mlab-seo-list"><tbody><tr data-id="'+fixture.page.id+'" tabindex="0"><td>Open</td></tr></tbody></table>'+fixture.html);
+ const {dom,w} = windowFor('<button id="outside">Outside</button><table class="mlab-seo-list"><tbody><tr data-id="'+fixture.page.id+'" tabindex="0"><td>Open<span class="mlab-seo-row__desc">Old description</span></td><td class="column-score"><span class="mlab-seo-tag">80</span></td></tr></tbody></table>'+fixture.html);
  let resolveAI, resolveSave, fetchLater;
  const requests=[];
  w.wp.apiFetch = request => {
@@ -56,7 +56,9 @@ function script(w, file) { w.eval(fs.readFileSync(path.join(root,'assets/js',fil
  check(requests.filter(r=>r.path.startsWith('/mlab-seo/v1/posts/')).length===1 && title.disabled,'duplicate saves are blocked while fields are locked');
  sheet.querySelector('[data-close]').click();
  check(!sheet.hidden,'cannot close an in-flight save');
- resolveSave(fixture.page); await tick(); await tick();
+ resolveSave({...fixture.page,fields:{...fixture.page.fields,description:'',noindex:true}}); await tick(); await tick();
+ check(row.querySelector('.mlab-seo-row__desc').classList.contains('is-missing'),'clearing a description updates the row immediately');
+ check(row.querySelector('.column-score .mlab-seo-tag').textContent==='excluded from search','excluding a page updates its visible status immediately');
  check(sheet.hidden && requests.some(r=>r.path==='/mlab-seo/v1/ai/discard'),'successful save closes and then discards the used draft');
  fetchLater=true; row.click(); await tick();
  sheet.querySelector('[data-close]').click();

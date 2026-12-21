@@ -185,14 +185,14 @@
 			return;
 		}
 		var badge = row.querySelector( '.column-score .mlab-seo-tag' );
-		if ( badge && ! post.fields.noindex ) {
-			badge.className = 'mlab-seo-tag is-' + A.state( post.fields.score );
-			badge.textContent = post.fields.score;
+		if ( badge ) {
+			badge.className = post.fields.noindex ? 'mlab-seo-tag' : 'mlab-seo-tag is-' + A.state( post.fields.score );
+			badge.textContent = post.fields.noindex ? __( 'excluded from search', 'mlab-seo' ) : post.fields.score;
 		}
 		var desc = row.querySelector( '.mlab-seo-row__desc' );
-		if ( desc && post.fields.description ) {
-			desc.className = 'mlab-seo-row__desc';
-			desc.textContent = post.fields.description;
+		if ( desc ) {
+			desc.className = 'mlab-seo-row__desc' + ( post.fields.description ? '' : ' is-missing' );
+			desc.textContent = post.fields.description || __( 'No own meta description', 'mlab-seo' );
 		}
 	}
 

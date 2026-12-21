@@ -48,6 +48,7 @@
 			data.url = select.getPermalink ? select.getPermalink() || '' : '';
 			data.featured = select.getEditedPostAttribute( 'featured_media' ) || 0;
 			data.content += faqText();
+			data.content += answerText();
 			return data;
 		}
 		data.title = $( '#title' ).val() || '';
@@ -90,6 +91,22 @@
 	}
 
 	/* Preview and checks -------------------------------------------------- */
+	function answerText() {
+		var blockEditor = window.wp && wp.data && wp.data.select ? wp.data.select( 'core/block-editor' ) : null;
+		var text = '';
+		function escape( value ) { return $( '<div>' ).text( value || '' ).html(); }
+		function walk( blocks ) {
+			( blocks || [] ).forEach( function ( block ) {
+				if ( 'mlab-seo/answer' === block.name ) {
+					text += ' <h2>' + escape( block.attributes.heading ) + '</h2><p>' + escape( block.attributes.answer ) + '</p> ';
+				}
+				walk( block.innerBlocks );
+			} );
+		}
+		if ( blockEditor && blockEditor.getBlocks ) { walk( blockEditor.getBlocks() ); }
+		return text;
+	}
+
 	function update() {
 		var ed = editor();
 		if ( ! isFront ) {

@@ -8,7 +8,7 @@ Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Search engine and AI optimisation for WordPress: titles, meta descriptions, Google preview with SEO check, social previews, schema.org, sitemap, robots.txt and llms.txt.
+SEO, AEO and GEO for WordPress: optimise metadata, structured data and answers, with optional Claude and OpenAI assistance.
 
 == Description ==
 

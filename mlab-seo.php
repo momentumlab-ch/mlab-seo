@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       MomentumLab SEO
  * Plugin URI:        https://momentumlab.ch/
- * Description:       Search engine and AI optimisation: titles, meta descriptions, Google preview with SEO check, social previews, schema.org, sitemap, robots.txt and llms.txt for AI assistants.
+ * Description:       SEO, AEO and GEO for WordPress: optimise metadata, structured data and answers, with optional Claude and OpenAI assistance.
  * Version:           1.16.0
  * Requires at least: 6.5
  * Requires PHP:      8.0

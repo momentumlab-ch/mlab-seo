@@ -2,9 +2,9 @@
 Contributors: momentumlab
 Tags: seo, schema, llms.txt, ai, sitemap
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,9 @@ Search engine and AI optimisation for WordPress: titles, meta descriptions, Goog
 == Description ==
 
 Free
+
+* AEO/GEO workspace and per-page checks for saved indexing settings, answer structure, references and real review dates. Editorial guidance, no ranking or AI visibility score.
+* Answer & sources block: visible answer, source links and optional manually set review date. Summary and citations extend the existing JSON-LD page node.
 
 * SEO title, meta description and focus keyword for every page and post.
 * Title and description templates per content type and taxonomy with variables like %title%, %sep%, %sitename%, %category% and %currentyear% (Rank Math and Yoast spelling understood). noindex and article type (schema.org) per content type.
@@ -49,6 +52,9 @@ Free
 
 Pro (licence key)
 
+* Optional Claude (Anthropic API) and OpenAI drafts for answers, FAQs and editorial improvements. Explicit generation, saved draft, stale-content checks and manual insertion; no automatic publishing.
+* Per-post authenticated REST API for generating, loading and discarding AEO/GEO drafts. Fixed provider endpoints, bounded input/output, shared request lease, cooldown and monthly character allowance. Provider billing is separate from Claude.ai and ChatGPT subscriptions.
+
 * Events in Google results: event type, dates, venue, status, tickets, price and sub-events.
 * Custom schema.org (JSON-LD) per page, for example FAQ, product or recipe.
 * Redirect manager (301, 302, 410) with hit counter and regular expressions.
@@ -58,6 +64,9 @@ Pro (licence key)
 * llms-full.txt: the full text of all pages as Markdown for AI.
 
 Privacy and security
+
+* AEO/GEO drafts send the saved page title, language, at most 6,000 characters of text and up to 10 existing reference URLs to the configured provider only after explicit action. Private and password-protected pages are excluded. Links are not fetched. Provider output can only cite links already supplied by the page and never sets a review date. Inspect all facts and confidential content before sending or publishing.
+* AI input is capped at 30,000 characters including instructions and references; provider output is limited to 2,000 tokens and the HTTP response to 64 KiB. Requests time out after 45 seconds and never follow redirects. A site-wide database lease serialises quota reservations. Failed paid requests consume the allowance too. This is not a currency spending limit; also set a budget with your provider.
 
 * No tracking, no external requests except the licence check (key, site URL and plugin version, once a day while a key is set), the access check the administrator starts, IndexNow when switched on (the addresses of changed pages, sent to api.indexnow.org) and the update check against the public GitHub releases of the plugin (when WordPress checks for updates, no site data is sent) and AI writing (Pro), which is off by default: with the key of your own account in wp-config.php and the written confirmation of an administrator, the content of a page (website name, language, title, SEO texts, focus keyword and the first 6,000 characters of the text) is sent to Anthropic (api.anthropic.com) or OpenAI (api.openai.com) when someone presses «Write with AI», and the approved SEO texts when translation drafts are created. Please add the provider to your privacy policy.
 * AI drafts never change the website by themselves: a person approves each one. The log keeps time, user, number of characters and result of the last 100 requests, never texts or keys.
@@ -78,6 +87,13 @@ Developer hooks
 * Define `MLAB_SEO_KEEP_DATA` as `true` to keep all SEO data when the plugin is deleted.
 
 == Changelog ==
+
+= 1.16.0 =
+* AEO/GEO workspace and per-page editorial checks with no ranking guarantees.
+* Visible Answer & sources block with matching page summary and citations in the existing JSON-LD graph.
+* Optional Pro Claude/Anthropic and OpenAI answer/FAQ drafts, authenticated per-post REST API and explicit editor insertion. No automatic publication.
+* Bounded provider requests, shared quota lease, cooldown, stale-draft detection and source allowlisting. Existing settings and API credentials preserved.
+* WordPress 6.5/PHP 8.0 and current WordPress/PHP 8.3 integration tests; English and German messages.
 
 = 1.15.0 =
 * Seitenliste: «Mit KI schreiben» im Bearbeiten-Feld, neben «Aus dem Seitentext vorschlagen». Gleicher Ablauf wie im Editor: 3 Entwürfe, «Diese Texte verwenden» füllt die Felder, freigegeben wird mit «Speichern».

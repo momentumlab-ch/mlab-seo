@@ -6,11 +6,23 @@ Suchmaschinen- und KI-Optimierung für WordPress: Titel, Meta-Beschreibungen, Go
 
 | | |
 |---|---|
-| Aktuelle Version | 1.6.1 |
-| WordPress | ab 6.5, getestet bis 7.1 |
+| Aktuelle Version | 1.16.0 |
+| WordPress | ab 6.5, getestet bis 7.2 |
 | PHP | ab 8.0 |
 | Lizenz | GPL-2.0-or-later |
 | Sprachen | Englisch, Deutsch (de_DE, de_DE_formal, de_CH, de_CH_informal) |
+
+## AEO, GEO und optionale KI-Unterstützung
+
+Unter **SEO › AI & crawlers › AEO & GEO** stehen Zugänglichkeit, Unternehmensangaben, Inhaltsprüfung und Erfolgsmessung zusammen. Im SEO-Feld jeder Seite gibt es denselben Prüfbereich. Die Prüfung liest gespeicherte Daten, macht keine externen Anfragen und verspricht keine Rankings oder KI-Erwähnungen.
+
+Der neue Gutenberg-Block **Antwort & Quellen** zeigt Antworten, Quellenlinks und optional ein tatsächliches Prüfdatum sichtbar auf der Seite. Zusammenfassung und Quellen ergänzen den bestehenden JSON-LD-Graphen. Der FAQ-Block bleibt verfügbar. llms.txt ist optional und verbessert keine Google-Rankings.
+
+Mit **Pro** lassen sich über die bestehende Anthropic- oder OpenAI-Anbindung Antwortentwürfe, passende FAQs und Verbesserungsideen erstellen. Dazu unter **SEO › Settings › AI writing** Anbieter, eigenen API-Schlüssel, Zustimmung und Monatslimit einrichten. Ein Claude.ai- oder ChatGPT-Abonnement ersetzt keinen API-Zugang; dessen Abrechnung ist separat.
+
+Im Seiteneditor: speichern, Datenversand bestätigen, **KI-Entwurf erstellen**, Fakten prüfen und bewusst in den Blockeditor einfügen. Danach lassen sich die Blöcke bearbeiten und normal speichern oder veröffentlichen. Im klassischen Editor kann der geprüfte Text kopiert werden. Geänderte gespeicherte Inhalte machen einen Entwurf ungültig. Es gibt keine automatische Veröffentlichung.
+
+Details zu Datenschutz, API, Grenzen und Tests: [docs/aeo-geo.md](docs/aeo-geo.md).
 
 ## Installation
 

@@ -6,7 +6,7 @@ SEO, AEO und GEO für WordPress: Metadaten, strukturierte Daten und hilfreiche A
 
 | | |
 |---|---|
-| Aktuelle Version | 1.17.1 |
+| Aktuelle Version | 1.18.0 |
 | WordPress | ab 6.5, getestet bis 7.2 |
 | PHP | ab 8.0 |
 | Lizenz | GPL-2.0-or-later |
@@ -98,3 +98,14 @@ Die Übersicht nennt konkrete nächste Schritte. Der Seiteneditor erklärt Titel
 Nur der geöffnete Bereich wird gerendert. Medienverwaltung und Schriftdateien werden nur bei Bedarf im Backend geladen. Die enthaltene Montserrat-Teilmenge wird lokal ausgeliefert; die Lizenz liegt unter assets/fonts/OFL.txt.
 
 Tests: `node tests/visibility.test.cjs`; danach WordPress-Tests gemäss `.github/workflows/tests.yml` und `NODE_PATH=<Test-Abhängigkeiten> node tests/workflows.test.cjs`. Die zusätzlichen DOM-Tests benötigen jsdom und jQuery sowie die von WordPress erzeugte Datei tests/workflows-ui.result.json. Sprachtests prüfen den Adaptervertrag; ein Staging-Test mit den tatsächlich eingesetzten Sprachplugins bleibt zusätzlich erforderlich.
+
+
+## Search Console über Insights
+
+Die Sitemap-Anzeige übernimmt den gespeicherten Bericht der aktiven MomentumLab-Insights-Installation. Eine zweite Anmeldung, neue Schlüssel oder ein zusätzliches Tracking sind nicht nötig. SEO liest dafür die vorhandenen Funktionen `mlab_insights_settings()` und `mlab_insights_report()`. Für „Jetzt prüfen“ nutzt es `mlab_insights_search_console()->sitemaps()` und denselben `refresh`-Lock wie Insights; der vollständige Insights-Bericht wird dabei nicht erneut abgefragt. Die Integration ist gegen den Funktionsvertrag von Insights 1.5.3 getestet. Es sind keine Änderungen am Insights-Plugin erforderlich.
+
+Das Öffnen von SEO-Seiten fragt Google nicht ab. Ein ausdrücklicher Administrator-Klick prüft nur die ausgewählte Sitemap-Liste; Ergebnisse werden lokal gespeichert, wiederholte Prüfungen eine Minute lang begrenzt. Eine laufende Insights-Aktualisierung blockiert die SEO-Prüfung und umgekehrt. Manuell oder im Hintergrund später gestartete Aktualisierungen bleiben eigenständige, bewusste Abrufe.
+
+Die Anzeige unterscheidet erfasst/abgerufen, Verarbeitung, Warnungen, Fehler, keine eingereichte Sitemap und eine abweichende Sitemap-Adresse. Daten älter als 24 Stunden bleiben als veraltet erkennbar. Eine fremde Property, eine geklonte Installation, fehlender Zugriff oder fehlendes Insights führen zu einem neutralen bzw. erklärten Status; das Plugin behauptet damit nicht, dass eine Website nicht bei Google existiert. Der Prüfzeitpunkt wird immer angezeigt, sobald ein Ergebnis vorliegt. Eine erfasste Sitemap beweist keine Indexierung aller Seiten.
+
+Ohne Insights bleiben alle bisherigen SEO-Funktionen erhalten. Der automatische Google-Status steht dann nicht zur Verfügung; Search Console lässt sich weiterhin direkt öffnen. Bestätigungscodes sind optionale Meta-Tags und belegen für sich weder eine aktive API-Verbindung noch eine erfolgreiche Sitemap-Einreichung. Gespeicherte Zugangsdaten werden nicht verändert, ausgelesen oder in SEO kopiert. Der Vergleich berücksichtigt Domain- und URL-Präfix-Properties, Protokoll, Port und Pfadgrenzen. API-Fehlerdetails und Schlüssel gelangen nicht in den SEO-Statuscache.

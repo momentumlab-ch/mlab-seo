@@ -3,6 +3,14 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.18.0] - 2026-12-21
+
+### Added
+- Search Console sitemap status using the existing Insights connection and cached report. Explicit administrator recheck uses the same read-only sitemap client and shared refresh lock, with a one-minute cooldown; no API calls during screen rendering or duplicate sign-in.
+- Matching website/property validation, clone protection, last-check/download timestamps, processing/error/warning states and neutral unknown/stale states. Alternate sitemap addresses are distinguished from an empty list.
+- Shared status component in overview, sitemap, verification and setup, without nested forms or saving unrelated settings. Missing optional verification tags are no longer treated as missing Google verification.
+- Contract, role, caching, property-boundary, shared-lock, exception, quota and form-target regression tests. New messages translated into German, French and Italian.
+
 ## [1.17.1] - 2026-12-21
 
 ### Fixed

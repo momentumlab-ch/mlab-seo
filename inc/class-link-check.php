@@ -33,7 +33,7 @@ final class Link_Check {
 	/**
 	 * Links per batch: short runs, so WP-Cron never slows down a visitor's request for long.
 	 */
-	const BATCH = 15;
+	const BATCH = 3;
 
 	/**
 	 * At most this many links per run.
@@ -149,7 +149,9 @@ final class Link_Check {
 		if ( ! $queue ) {
 			return;
 		}
+		$started = microtime( true );
 		foreach ( array_slice( $queue, 0, self::BATCH, true ) as $url => $pages ) {
+			if ( microtime( true ) - $started >= 8 ) { break; }
 			unset( $queue[ $url ] );
 			$code = self::check( (string) $url );
 			if ( '' !== $code ) {
@@ -195,11 +197,12 @@ final class Link_Check {
 	 * @return array<string,list<int>>
 	 */
 	private static function page_links() {
+		if ( ! Sitemap::post_types() ) { return array(); }
 		global $post;
 		$links = array();
 		$posts = get_posts(
 			array(
-				'post_type'      => Sitemap::post_types() ? Sitemap::post_types() : array( 'page' ),
+				'post_type'      => Sitemap::post_types(),
 				'post_status'    => 'publish',
 				'posts_per_page' => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Weekly background job.
 				'has_password'   => false,

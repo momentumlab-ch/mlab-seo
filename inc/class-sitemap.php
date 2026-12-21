@@ -26,7 +26,7 @@ final class Sitemap {
 		add_action( 'parse_request', array( $this, 'redirect_alias' ), 0 );
 		add_filter( 'wp_sitemaps_add_provider', array( $this, 'providers' ), 10, 2 );
 		add_filter( 'wp_sitemaps_post_types', array( $this, 'filter_post_types' ) );
-		add_filter( 'wp_sitemaps_posts_query_args', array( $this, 'exclude_noindex' ) );
+		add_filter( 'wp_sitemaps_posts_query_args', array( $this, 'exclude_protected' ) );
 		add_filter( 'wp_sitemaps_posts_entry', array( $this, 'entry' ), 10, 2 );
 		add_filter( 'wp_sitemaps_taxonomies_query_args', array( $this, 'exclude_noindex' ) );
 		add_filter( 'wp_sitemaps_taxonomies', array( $this, 'filter_taxonomies' ) );
@@ -110,6 +110,17 @@ final class Sitemap {
 	 * Leaves out posts and terms marked noindex.
 	 *
 	 * @param array $args WP_Query or WP_Term_Query arguments.
+	 * @return array
+	 */
+	public function exclude_protected( $args ) {
+		$args['has_password'] = false;
+		return $this->exclude_noindex( $args );
+	}
+
+	/**
+	 * Adds noindex exclusions to an existing query without replacing its constraints.
+	 *
+	 * @param array $args Query arguments.
 	 * @return array
 	 */
 	public function exclude_noindex( $args ) {

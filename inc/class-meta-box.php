@@ -224,7 +224,7 @@ final class Meta_Box {
 		if ( '' === $value || 0 === $value || array() === $value ) {
 			delete_post_meta( $post_id, Post_Meta::PREFIX . $field );
 		} else {
-			update_post_meta( $post_id, Post_Meta::PREFIX . $field, $value );
+			update_post_meta( $post_id, Post_Meta::PREFIX . $field, wp_slash( $value ) );
 		}
 	}
 

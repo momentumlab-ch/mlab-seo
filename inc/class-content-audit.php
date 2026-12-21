@@ -95,9 +95,12 @@ final class Content_Audit {
 	 * @return array<int,array{id:int,words:int,images:int}> Unsorted rows.
 	 */
 	private static function short_pages() {
+		if ( ! Sitemap::post_types() ) {
+			return array();
+		}
 		$posts   = get_posts(
 			array(
-				'post_type'      => Sitemap::post_types() ? Sitemap::post_types() : array( 'page' ),
+				'post_type'      => Sitemap::post_types(),
 				'post_status'    => 'publish',
 				'posts_per_page' => 1000, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Admin report, cached for a day.
 				'has_password'   => false,
@@ -126,13 +129,14 @@ final class Content_Audit {
 	 * @return int[] Post IDs.
 	 */
 	public static function orphans() {
+		if ( ! Sitemap::post_types() ) { return array(); }
 		$cached = get_transient( self::ORPHAN_CACHE );
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
 		$posts = get_posts(
 			array(
-				'post_type'      => Sitemap::post_types() ? Sitemap::post_types() : array( 'page' ),
+				'post_type'      => Sitemap::post_types(),
 				'post_status'    => 'publish',
 				'posts_per_page' => 1000, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Admin report, cached for a day.
 				'has_password'   => false,

@@ -36,7 +36,7 @@ POST excludes private and password-protected posts and empty text. For drafts sc
 
 - Existing API-key encryption and administrator-only key management remain intact. Keys never enter browser configuration or the request log.
 - Fixed HTTPS provider endpoints, no redirects, 45-second timeout, 64 KiB response limit, 2,000 output-token cap, 30,000 input-character hard cap including instructions/references.
-- A database lease serialises all plugin AI requests and quota reservations across workers. It recovers expired leases with compare-and-delete. A 10-second cooldown avoids rapid repeated paid calls. Failed provider requests still consume the reserved allowance; character quotas are not a currency budget.
+- A database lease serialises all plugin AI requests and quota reservations across workers. It recovers expired leases with compare-and-delete. AEO/GEO generation has an additional 10-second cooldown; existing sequential translation batches are unaffected. Failed provider requests still consume the reserved allowance; character quotas are not a currency budget.
 - Provider JSON is sanitised and bounded server-side. Sources must match existing supplied HTTP(S) URLs. Prompt instructions are treated as defence in depth, not validation. Text may still be inaccurate or misleading and needs human review.
 - Answer schema is omitted for private, protected and noindex contexts, and extends the existing page node. Blocks must actually render in the page's main content; reusable blocks, external templates, conditional visibility and page-builder output are not resolved by these checks. Verify the live page when using such systems.
 - Admin page lists use batches of 20; no full-site scans, embeddings, visitor tracking or new scheduled tasks. The answer block adds no front-end JavaScript. Front-end schema skips parsing posts without the new block.
@@ -45,7 +45,7 @@ POST excludes private and password-protected posts and empty text. For drafts sc
 ## Compatibility and verification
 
 - PHP 8.0 / WordPress 6.5 series and PHP 8.3 / current WordPress tested in isolated WordPress Playground installations using SQLite; GitHub Actions repeats the matrix. Production MySQL and real API billing are not exercised by these tests.
-- 48 integration assertions cover per-post permissions, Pro/consent, public schema consistency, unsafe output, both provider contracts, unchanged content/settings, stale drafts, quota/cooldown/lease behaviour and provider failures. All PHP files are syntax-parsed by the target interpreter.
+- 49 integration assertions cover per-post permissions, Pro/consent, public schema consistency, unsafe output, both provider contracts, unchanged content/settings, stale drafts, quota/cooldown/lease behaviour, existing translation batches and provider failures. All PHP files are syntax-parsed by the target interpreter.
 - Node tests cover editor consent, saved-content checks, stale drafts, safe FAQ insertion and double-click protection. Existing integrations (Insights, IndexNow, multilingual plugins, licences and updater) retain their settings and interfaces; no complete end-to-end audit of those external systems is claimed.
 - New UI messages are available in English and German (including Swiss variants). Existing French/Italian translations are retained; new untranslated messages fall back to English.
 

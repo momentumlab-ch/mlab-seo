@@ -35,7 +35,7 @@ final class AI {
 	/** Site-wide lease serialises quota reservations, including other PHP workers. */
 	const LOCK = 'mlab_seo_ai_request_lock';
 
-	/** Short cooldown prevents repeated clicks from starting back-to-back paid calls. */
+	/** AEO/GEO cooldown; existing translation batches must remain able to run sequentially. */
 	const COOLDOWN = 'mlab_seo_ai_cooldown';
 
 	/**
@@ -297,7 +297,7 @@ final class AI {
 		try {
 			wp_cache_delete( self::USAGE, 'options' );
 			wp_cache_delete( 'notoptions', 'options' );
-			if ( get_transient( self::COOLDOWN ) ) {
+			if ( 'visibility' === $kind && get_transient( self::COOLDOWN ) ) {
 				return new \WP_Error( 'mlab_seo_ai_busy', __( 'Another AI request just started. Please wait a few seconds.', 'mlab-seo' ), array( 'status' => 429 ) );
 			}
 			$chars = mb_strlen( $system ) + mb_strlen( $user );
@@ -308,7 +308,9 @@ final class AI {
 				return new \WP_Error( 'mlab_seo_ai_limit', __( 'The monthly limit for AI writing is reached. An administrator can raise it under Settings › AI writing.', 'mlab-seo' ), array( 'status' => 429 ) );
 			}
 			self::count( $chars ); // Reserve before the paid request; failed requests also consume the allowance.
-			set_transient( self::COOLDOWN, 1, 10 );
+			if ( 'visibility' === $kind ) {
+				set_transient( self::COOLDOWN, 1, 10 );
+			}
 			$response = wp_remote_post( ...self::request( $system, $user ) );
 			$result   = self::answer( $response );
 			self::log( $kind, $chars, is_wp_error( $result ) ? $result->get_error_code() : 'ok' );

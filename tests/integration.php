@@ -126,6 +126,7 @@ verify( $payload['max_tokens'] === 2000 && isset( $payload['system'], $request['
 verify( ! str_contains( wp_json_encode( get_option( AI::LOG ) ), 'test-anthropic-key' ) && ! str_contains( wp_json_encode( get_option( AI::LOG ) ), 'Original text' ), 'metadata-only log excludes keys and content' );
 verify( ! get_option( AI::LOCK ), 'successful request releases lease' );
 verify( api_request( 'POST', $id )->get_status() === 429, 'cooldown rejects repeated paid calls' );
+verify( ! is_wp_error( AI::ask( 'translate', 'translate', 'one' ) ) && ! is_wp_error( AI::ask( 'translate', 'translate', 'two' ) ), 'existing sequential translation batches bypass the AEO cooldown' );
 wp_update_post( array( 'ID' => $id, 'post_content' => wp_slash( $original . '<p>Changed.</p>' ) ) );
 verify( api_request( 'GET', $id )->get_data()['stale'] === true, 'changed saved content invalidates draft' );
 verify( api_request( 'DELETE', $id )->get_status() === 200 && ! get_post_meta( $id, Visibility_AI::META, true ), 'explicit discard deletes draft only' );

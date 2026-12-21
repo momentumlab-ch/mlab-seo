@@ -155,8 +155,10 @@ final class Admin {
 			if ( 'mlab-seo-redirects' === $slug && ! License::is_pro() ) {
 				$label .= ' <span class="mlab-seo-menu-pro">Pro</span>';
 			}
-			add_submenu_page( self::PAGE, $page['title'] . ' ‹ ' . __( 'SEO', 'mlab-seo' ), $label, $cap, $slug, array( $this, 'render' ) );
-			if ( ! empty( $page['hidden'] ) ) { remove_submenu_page( self::PAGE, $slug ); }
+			// Hidden screens need an admin_page_* hook. Removing an SEO submenu instead
+			// leaves its seo_page_* hook unreachable through WordPress's direct dispatch.
+			$parent = ! empty( $page['hidden'] ) ? '' : self::PAGE;
+			add_submenu_page( $parent, $page['title'] . ' ‹ ' . __( 'SEO', 'mlab-seo' ), $label, $cap, $slug, array( $this, 'render' ) );
 		}
 	}
 

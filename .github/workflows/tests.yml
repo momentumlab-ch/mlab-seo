@@ -2,7 +2,7 @@ name: Tests
 on:
   pull_request:
   push:
-    branches: [main, 'feat/clear-workflows']
+    branches: [main, 'feat/clear-workflows', 'fix/setup-route']
 permissions:
   contents: read
 jobs:

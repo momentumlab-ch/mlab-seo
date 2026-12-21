@@ -3,6 +3,12 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.17.1] - 2026-12-21
+
+### Fixed
+- Register setup and legacy screens as hidden admin pages with a matching WordPress dispatch hook. The setup link and activation redirect work without adding a fourth menu item.
+- Add regression checks for WordPress's actual screen dispatch, administrator access and all four setup steps, beyond rendering template parts directly.
+
 ## [1.17.0] - 2026-12-21
 
 ### Added

@@ -103,7 +103,7 @@ final class Post_Meta {
 					array(
 						'type'              => $data_type,
 						'single'            => true,
-						'show_in_rest'      => 'schema' !== $field,
+						'show_in_rest'      => 'schema' !== $field ? array( 'schema' => array( 'context' => array( 'edit' ) ) ) : false,
 						'sanitize_callback' => fn ( $value ) => self::sanitize_field( $field, $value ),
 						'auth_callback'     => array( self::class, 'can_edit' ),
 					)

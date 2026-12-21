@@ -6,7 +6,7 @@ SEO, AEO und GEO für WordPress: Metadaten, strukturierte Daten und hilfreiche A
 
 | | |
 |---|---|
-| Aktuelle Version | 1.16.0 |
+| Aktuelle Version | 1.17.0 |
 | WordPress | ab 6.5, getestet bis 7.2 |
 | PHP | ab 8.0 |
 | Lizenz | GPL-2.0-or-later |
@@ -14,11 +14,11 @@ SEO, AEO und GEO für WordPress: Metadaten, strukturierte Daten und hilfreiche A
 
 ## AEO, GEO und optionale KI-Unterstützung
 
-Unter **SEO › AI & crawlers › AEO & GEO** stehen Zugänglichkeit, Unternehmensangaben, Inhaltsprüfung und Erfolgsmessung zusammen. Im SEO-Feld jeder Seite gibt es denselben Prüfbereich. Die Prüfung liest gespeicherte Daten, macht keine externen Anfragen und verspricht keine Rankings oder KI-Erwähnungen.
+Unter **SEO › Inhalte › Antworten für KI-Suche** stehen Zugänglichkeit, Unternehmensangaben, Inhaltsprüfung und Erfolgsmessung zusammen. Im SEO-Feld jeder Seite gibt es denselben Prüfbereich. Die Prüfung liest gespeicherte Daten, macht keine externen Anfragen und verspricht keine Rankings oder KI-Erwähnungen.
 
 Der neue Gutenberg-Block **Antwort & Quellen** zeigt Antworten, Quellenlinks und optional ein tatsächliches Prüfdatum sichtbar auf der Seite. Zusammenfassung und Quellen ergänzen den bestehenden JSON-LD-Graphen. Der FAQ-Block bleibt verfügbar. llms.txt ist optional und verbessert keine Google-Rankings.
 
-Mit **Pro** lassen sich über die bestehende Anthropic- oder OpenAI-Anbindung Antwortentwürfe, passende FAQs und Verbesserungsideen erstellen. Dazu unter **SEO › Settings › AI writing** Anbieter, eigenen API-Schlüssel, Zustimmung und Monatslimit einrichten. Ein Claude.ai- oder ChatGPT-Abonnement ersetzt keinen API-Zugang; dessen Abrechnung ist separat.
+Mit **Pro** lassen sich über die bestehende Anthropic- oder OpenAI-Anbindung Antwortentwürfe, passende FAQs und Verbesserungsideen erstellen. Dazu unter **SEO › Einstellungen › KI-Unterstützung** Anbieter, eigenen API-Schlüssel, Zustimmung und Monatslimit einrichten. Ein Claude.ai- oder ChatGPT-Abonnement ersetzt keinen API-Zugang; dessen Abrechnung ist separat.
 
 Im Seiteneditor: speichern, Datenversand bestätigen, **KI-Entwurf erstellen**, Fakten prüfen und bewusst in den Blockeditor einfügen. Danach lassen sich die Blöcke bearbeiten und normal speichern oder veröffentlichen. Im klassischen Editor kann der geprüfte Text kopiert werden. Geänderte gespeicherte Inhalte machen einen Entwurf ungültig. Es gibt keine automatische Veröffentlichung.
 
@@ -85,3 +85,16 @@ Funktionen, Hooks und Datenschutz sind in [`readme.txt`](readme.txt) beschrieben
 ## Lizenz
 
 GPL-2.0-or-later, siehe [LICENSE](LICENSE).
+
+
+## Einfache Bedienung
+
+Die Hauptnavigation besteht aus **Übersicht**, **Inhalte** und **Einstellungen**. Unter Einstellungen stehen Website, Suchmaschinen, KI-Unterstützung und Erweitert bereit. Einrichtung, Weiterleitungen, Sitemap, Import, Lizenz und alle bisherigen Felder bleiben erreichbar; gespeicherte Optionen werden nicht migriert oder zurückgesetzt.
+
+Die Übersicht nennt konkrete nächste Schritte. Der Seiteneditor erklärt Titel und Beschreibung in Alltagssprache, zeigt eine unverbindliche Suchvorschau und warnt vor dem Verwerfen ungespeicherter Änderungen. KI-Vorschläge brauchen weiterhin eine bewusste Freigabe. SEO- und Antwortentwürfe stehen gemeinsam unter Inhalte › KI-Entwürfe; Antworten werden im WordPress-Editor geprüft und eingefügt.
+
+Über „Letzte Änderungen“ lassen sich die letzten zehn Änderungen aus dem Seitenlisten-Editor je Seite zurücknehmen. Spätere Änderungen an denselben Feldern blockieren das Zurücksetzen. Automatisch berechnete Bewertungen erzeugen keinen Verlauf. Unter Einstellungen › Erweitert › Import steht ein Export der allgemeinen Einstellungen ohne API-/Lizenzschlüssel und ohne IndexNow-Schlüssel bereit. Er ersetzt kein vollständiges Website-Backup und umfasst keine Seiteninhalte oder einzelnen SEO-Felder.
+
+Nur der geöffnete Bereich wird gerendert. Medienverwaltung und Schriftdateien werden nur bei Bedarf im Backend geladen. Die enthaltene Montserrat-Teilmenge wird lokal ausgeliefert; die Lizenz liegt unter assets/fonts/OFL.txt.
+
+Tests: `node tests/visibility.test.cjs`; danach WordPress-Tests gemäss `.github/workflows/tests.yml` und `NODE_PATH=<Test-Abhängigkeiten> node tests/workflows.test.cjs`. Die zusätzlichen DOM-Tests benötigen jsdom und jQuery sowie die von WordPress erzeugte Datei tests/workflows-ui.result.json. Sprachtests prüfen den Adaptervertrag; ein Staging-Test mit den tatsächlich eingesetzten Sprachplugins bleibt zusätzlich erforderlich.

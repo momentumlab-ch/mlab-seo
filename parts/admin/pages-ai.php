@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included inside Admin::part(), the variables are local.
 
 $queue       = AI_Suggestions::pending();
+$answer_queue = AI_Suggestions::pending( Visibility_AI::META );
 $can_translate = count( Multilingual::languages() ) > 1;
 ?>
 <ol class="mlab-seo-flow">
@@ -20,7 +21,7 @@ $can_translate = count( Multilingual::languages() ) > 1;
 	<li><strong><?php esc_html_e( 'Approve', 'mlab-seo' ); ?></strong> <?php esc_html_e( 'The variant becomes the SEO title and description. Or reject it.', 'mlab-seo' ); ?></li>
 	<li><strong><?php esc_html_e( 'Translate', 'mlab-seo' ); ?></strong> <?php esc_html_e( 'Translations are drafts as well and appear here for approval.', 'mlab-seo' ); ?></li>
 </ol>
-<?php if ( ! $queue ) : ?>
+<?php if ( ! $queue && ! $answer_queue ) : ?>
 	<p><span class="mlab-seo-badge is-good"><?php esc_html_e( 'Good', 'mlab-seo' ); ?></span> <?php esc_html_e( 'No drafts are waiting. Open a page and press «Write with AI» in the SEO box.', 'mlab-seo' ); ?></p>
 <?php endif; ?>
 <?php foreach ( $queue as $queue_id ) : ?>
@@ -72,3 +73,13 @@ $can_translate = count( Multilingual::languages() ) > 1;
 		</p>
 	</form>
 <?php endforeach; ?>
+
+<?php foreach ( $answer_queue as $answer_id ) : ?>
+	<?php if ( ! current_user_can( 'edit_post', $answer_id ) ) { continue; } ?>
+	<section class="mlab-seo-card mlab-seo-draft">
+		<h3><?php echo esc_html( Context::plain_title( $answer_id ) ); ?></h3>
+		<p><?php esc_html_e( 'An answer draft is ready. Open the page editor to review its facts and sources before inserting it.', 'mlab-seo' ); ?></p>
+		<a class="mlab-seo-btn" href="<?php echo esc_url( (string) get_edit_post_link( $answer_id ) ); ?>"><?php esc_html_e( 'Review answer draft', 'mlab-seo' ); ?></a>
+	</section>
+<?php endforeach; ?>
+<p class="description"><?php esc_html_e( 'This list shows up to 200 pages per draft type. Drafts never publish automatically.', 'mlab-seo' ); ?></p>

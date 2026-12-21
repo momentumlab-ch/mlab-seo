@@ -4,7 +4,7 @@ Tags: seo, schema, llms.txt, ai, sitemap
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.16.0
+Stable tag: 1.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,9 @@ SEO, AEO and GEO for WordPress: optimise metadata, structured data and answers, 
 == Description ==
 
 Free
+
+* Three clear workspaces: Overview, Content and Settings, with plain-language guidance and optional technical details.
+* Guarded undo for the last ten page-list SEO edits and an administrator settings export without secrets.
 
 * AEO/GEO workspace and per-page checks for saved indexing settings, answer structure, references and real review dates. Editorial guidance, no ranking or AI visibility score.
 * Answer & sources block: visible answer, source links and optional manually set review date. Summary and citations extend the existing JSON-LD page node.

@@ -39,13 +39,13 @@ $selected    = $selected_id ? get_post( $selected_id ) : null;
 	<tbody>
 	<?php foreach ( array_slice( $pages, 0, 20 ) as $visibility_post ) : ?>
 		<?php if ( ! current_user_can( 'edit_post', $visibility_post->ID ) ) { continue; } ?>
-		<tr><th scope="row"><?php echo esc_html( Context::plain_title( $visibility_post ) ); ?></th><td><a href="<?php echo esc_url( add_query_arg( array( 'visibility_post' => $visibility_post->ID, 'visibility_page' => $page_number ), Admin::url( 'mlab-seo-ai' ) ) . '#visibility' ); ?>"><?php esc_html_e( 'Check', 'mlab-seo' ); ?></a> · <a href="<?php echo esc_url( (string) get_edit_post_link( $visibility_post->ID ) ); ?>"><?php esc_html_e( 'Edit', 'mlab-seo' ); ?></a></td></tr>
+		<tr><th scope="row"><?php echo esc_html( Context::plain_title( $visibility_post ) ); ?></th><td><a href="<?php echo esc_url( add_query_arg( array( 'visibility_post' => $visibility_post->ID, 'visibility_page' => $page_number ), Admin::url( 'mlab-seo-ai' ) ) ); ?>"><?php esc_html_e( 'Check', 'mlab-seo' ); ?></a> · <a href="<?php echo esc_url( (string) get_edit_post_link( $visibility_post->ID ) ); ?>"><?php esc_html_e( 'Edit', 'mlab-seo' ); ?></a></td></tr>
 	<?php endforeach; ?>
 	</tbody>
 </table>
 <p>
-	<?php if ( $page_number > 1 ) : ?><a href="<?php echo esc_url( add_query_arg( 'visibility_page', $page_number - 1, Admin::url( 'mlab-seo-ai' ) ) . '#visibility' ); ?>"><?php esc_html_e( 'Previous', 'mlab-seo' ); ?></a><?php endif; ?>
-	<?php if ( count( $pages ) > 20 ) : ?><a href="<?php echo esc_url( add_query_arg( 'visibility_page', $page_number + 1, Admin::url( 'mlab-seo-ai' ) ) . '#visibility' ); ?>"><?php esc_html_e( 'Next', 'mlab-seo' ); ?></a><?php endif; ?>
+	<?php if ( $page_number > 1 ) : ?><a href="<?php echo esc_url( add_query_arg( 'visibility_page', $page_number - 1, Admin::url( 'mlab-seo-ai' ) ) ); ?>"><?php esc_html_e( 'Previous', 'mlab-seo' ); ?></a><?php endif; ?>
+	<?php if ( count( $pages ) > 20 ) : ?><a href="<?php echo esc_url( add_query_arg( 'visibility_page', $page_number + 1, Admin::url( 'mlab-seo-ai' ) ) ); ?>"><?php esc_html_e( 'Next', 'mlab-seo' ); ?></a><?php endif; ?>
 </p>
 <h2><?php esc_html_e( '4. Measure outcomes', 'mlab-seo' ); ?></h2>
 <p><?php esc_html_e( 'Compare Search Console and Bing performance, qualified enquiries and bookings. In your analytics tool, segment referrals from ChatGPT, Claude, Perplexity and other assistants. Referral visits are not the same as all AI mentions; missing referrers and zero-click answers create gaps. This plugin does not install tracking or claim to measure AI market share.', 'mlab-seo' ); ?></p>

@@ -114,7 +114,7 @@ final class AI_Suggestions {
 	 *
 	 * @return int[]
 	 */
-	public static function pending() {
+	public static function pending( $meta_key = self::META ) {
 		return array_map(
 			'intval',
 			get_posts(
@@ -125,10 +125,20 @@ final class AI_Suggestions {
 					'posts_per_page'         => 200,
 					'no_found_rows'          => true,
 					'update_post_term_cache' => false,
-					'meta_key'               => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Capped at 200 pages.
+					'meta_key'               => Visibility_AI::META === $meta_key ? Visibility_AI::META : self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Capped at 200 pages.
 				)
 			)
 		);
+	}
+
+	/**
+	 * Shared privacy boundary for title drafts and translations, including non-REST callers.
+	 *
+	 * @param \WP_Post|null $post Page.
+	 * @return bool
+	 */
+	private static function may_send( $post ) {
+		return $post && current_user_can( 'edit_post', $post->ID ) && in_array( $post->post_type, Post_Meta::post_types(), true ) && '' === $post->post_password && in_array( $post->post_status, array( 'publish', 'draft', 'pending', 'future' ), true );
 	}
 
 	/**
@@ -141,6 +151,9 @@ final class AI_Suggestions {
 		$post = get_post( $post_id );
 		if ( ! $post ) {
 			return new \WP_Error( 'mlab_seo_ai_post', __( 'The page was not found.', 'mlab-seo' ), array( 'status' => 404 ) );
+		}
+		if ( ! self::may_send( $post ) ) {
+			return new \WP_Error( 'mlab_seo_ai_protected', __( 'AI drafts are unavailable for private or password-protected pages.', 'mlab-seo' ), array( 'status' => 400 ) );
 		}
 		$answer = AI::ask( 'write', self::write_instructions(), self::page_data( $post ) );
 		if ( is_wp_error( $answer ) ) {
@@ -161,6 +174,9 @@ final class AI_Suggestions {
 	 * @return array<string,string> Language code => ok, no_texts, no_rights or an error code.
 	 */
 	public static function translate( $post_id ) {
+		if ( ! self::may_send( get_post( $post_id ) ) ) {
+			return array( 'source' => 'mlab_seo_ai_protected' );
+		}
 		$title       = Post_Meta::get( $post_id, 'title' );
 		$description = Post_Meta::get( $post_id, 'description' );
 		$result      = array();
@@ -191,6 +207,9 @@ final class AI_Suggestions {
 	 * @return string ok or an error code.
 	 */
 	private static function translate_one( $from, $target, $code, $title, $description ) {
+		if ( ! self::may_send( get_post( $target ) ) ) {
+			return 'mlab_seo_ai_protected';
+		}
 		$data   = wp_json_encode(
 			array(
 				'title'       => $title,

@@ -24,34 +24,36 @@ $page_types = array( '' => __( 'Web page (default)', 'mlab-seo' ) ) + array_comb
 		</div>
 	</div>
 	<form class="mlab-seo-sheet__body" novalidate>
+		<p class="mlab-seo-editor-help"><?php esc_html_e( 'Write a clear title and a helpful description. Check the preview, then save. The preview is an example; search engines may display different text.', 'mlab-seo' ); ?></p>
 		<div>
 			<label class="mlab-seo-field">
-				<span><?php esc_html_e( 'SEO title', 'mlab-seo' ); ?> <em data-count="title"></em></span>
+				<span><?php esc_html_e( 'Title in search results', 'mlab-seo' ); ?> <em data-count="title"></em></span>
 				<input type="text" name="title" maxlength="200" />
 				<span class="mlab-seo-meter" data-for="title"><i></i></span>
 			</label>
 			<label class="mlab-seo-field">
-				<span><?php esc_html_e( 'Meta description', 'mlab-seo' ); ?> <em data-count="description"></em></span>
+				<span><?php esc_html_e( 'Description in search results', 'mlab-seo' ); ?> <em data-count="description"></em></span>
 				<textarea name="description" rows="3" maxlength="400"></textarea>
 				<span class="mlab-seo-meter" data-for="description"><i></i></span>
 			</label>
 			<button type="button" class="mlab-seo-btn is-plain" data-suggest><?php esc_html_e( 'Suggest from the page text', 'mlab-seo' ); ?></button>
 			<?php if ( AI::enabled() ) : ?>
 				<button type="button" class="mlab-seo-btn" data-ai-write><?php esc_html_e( 'Write with AI', 'mlab-seo' ); ?></button>
+				<p class="description"><?php esc_html_e( 'AI only suggests text. Check its accuracy before saving.', 'mlab-seo' ); ?></p>
 				<ul class="mlab-seo-ai-list" data-ai-list aria-live="polite"></ul>
 			<?php endif; ?>
 			<label class="mlab-seo-field">
-				<span><?php esc_html_e( 'Focus keyword', 'mlab-seo' ); ?></span>
+				<span><?php esc_html_e( 'Main search term', 'mlab-seo' ); ?></span>
 				<input type="text" name="focus" maxlength="100" placeholder="<?php esc_attr_e( 'The search term this page should be found for', 'mlab-seo' ); ?>" />
 			</label>
 
 			<div class="mlab-seo-group">
 				<div class="mlab-seo-row">
-					<div class="mlab-seo-row__label"><label for="mlab-seo-sheet-index"><?php esc_html_e( 'Show in search engines', 'mlab-seo' ); ?></label><small><?php esc_html_e( 'Off: the page gets noindex.', 'mlab-seo' ); ?></small></div>
+					<div class="mlab-seo-row__label"><label for="mlab-seo-sheet-index"><?php esc_html_e( 'Show in search engines', 'mlab-seo' ); ?></label><small><?php esc_html_e( 'Turn off for pages that should not appear in search results.', 'mlab-seo' ); ?></small></div>
 					<span class="mlab-seo-switch"><input type="checkbox" id="mlab-seo-sheet-index" name="index" /><span></span></span>
 				</div>
 				<div class="mlab-seo-row">
-					<div class="mlab-seo-row__label"><label for="mlab-seo-sheet-llms"><?php esc_html_e( 'In llms.txt for AI assistants', 'mlab-seo' ); ?></label></div>
+					<div class="mlab-seo-row__label"><label for="mlab-seo-sheet-llms"><?php esc_html_e( 'Include in the website summary for AI', 'mlab-seo' ); ?></label></div>
 					<select id="mlab-seo-sheet-llms" name="llms">
 						<option value=""><?php esc_html_e( 'List under pages', 'mlab-seo' ); ?></option>
 						<option value="optional"><?php esc_html_e( 'List under optional', 'mlab-seo' ); ?></option>
@@ -61,11 +63,11 @@ $page_types = array( '' => __( 'Web page (default)', 'mlab-seo' ) ) + array_comb
 				<details class="mlab-seo-row is-stack">
 					<summary><?php esc_html_e( 'Advanced', 'mlab-seo' ); ?></summary>
 					<label class="mlab-seo-field">
-						<span><?php esc_html_e( 'Canonical URL', 'mlab-seo' ); ?></span>
+						<span><?php esc_html_e( 'Original address of this content', 'mlab-seo' ); ?></span>
 						<input type="url" name="canonical" placeholder="<?php esc_attr_e( 'Only when the same content exists under another address.', 'mlab-seo' ); ?>" />
 					</label>
 					<label class="mlab-seo-field">
-						<span><?php esc_html_e( 'Page type (schema.org)', 'mlab-seo' ); ?></span>
+						<span><?php esc_html_e( 'Type of page', 'mlab-seo' ); ?></span>
 						<select name="page_type">
 							<?php foreach ( $page_types as $value => $label ) : ?>
 								<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></option>
@@ -73,7 +75,7 @@ $page_types = array( '' => __( 'Web page (default)', 'mlab-seo' ) ) + array_comb
 						</select>
 					</label>
 					<label class="mlab-seo-field">
-						<span><?php esc_html_e( 'Breadcrumb title', 'mlab-seo' ); ?></span>
+						<span><?php esc_html_e( 'Name in the navigation path', 'mlab-seo' ); ?></span>
 						<input type="text" name="breadcrumb" maxlength="100" />
 					</label>
 				</details>
@@ -105,7 +107,7 @@ $page_types = array( '' => __( 'Web page (default)', 'mlab-seo' ) ) + array_comb
 				</label>
 				<label class="mlab-seo-field">
 					<span><?php esc_html_e( 'Social description', 'mlab-seo' ); ?></span>
-					<textarea name="og_desc" rows="2" maxlength="400" placeholder="<?php esc_attr_e( 'Empty: the meta description', 'mlab-seo' ); ?>"></textarea>
+					<textarea name="og_desc" rows="2" maxlength="400" placeholder="<?php esc_attr_e( 'Empty: use the search description', 'mlab-seo' ); ?>"></textarea>
 				</label>
 				<p class="description"><?php esc_html_e( 'The social image is chosen in the editor. Without one, the featured image or the default image is used.', 'mlab-seo' ); ?></p>
 			</details>

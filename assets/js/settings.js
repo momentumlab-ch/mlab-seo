@@ -16,14 +16,28 @@
 		window.location.replace( legacy );
 		return;
 	}
+	if ( cfg.route ) {
+		var oldSegment = window.location.hash.slice( 1 );
+		var target = new URL( ( cfg.routes || {} )[ oldSegment ] || cfg.route, window.location.href );
+		window.location.replace( target.href );
+		return;
+	}
 	$( document.body ).addClass( 'mlab-seo-js' );
 
 	/* Segments ------------------------------------------------------------ */
 	function show( key ) {
+		if ( key && cfg.segments && cfg.segments.indexOf( key ) === -1 ) { return; }
 		var $sections = $wrap.find( '.mlab-seo-segment' );
-		if ( ! $sections.filter( '[data-segment="' + key + '"]' ).length ) {
-			key = $sections.first().data( 'segment' );
+		if ( key && ! $sections.filter( '[data-segment="' + key + '"]' ).length ) {
+			var url = new URL( window.location.href );
+			if ( url.searchParams.get( 'segment' ) !== key ) {
+				url.searchParams.set( 'segment', key );
+				url.hash = key;
+				window.location.assign( url.href );
+			}
+			return;
 		}
+		key = key || $sections.first().data( 'segment' );
 		$sections.each( function () {
 			$( this ).prop( 'hidden', $( this ).data( 'segment' ) !== key );
 		} );
@@ -34,6 +48,9 @@
 	}
 	$wrap.on( 'click', '.mlab-seo-seg a, [data-go]', function ( e ) {
 		var key = $( this ).data( 'segment' ) || $( this ).data( 'go' );
+		if ( ! $wrap.find( '.mlab-seo-segment[data-segment="' + key + '"]' ).length ) {
+			return;
+		}
 		e.preventDefault();
 		show( key );
 		history.replaceState( null, '', '#' + key );
@@ -113,34 +130,47 @@
 	}
 	window.mlabSeoNotify = notify;
 
+	// One queue across forms: an older request must never finish after a newer write.
+	var queue = Promise.resolve();
+	var states = new Map();
+	function stateOf( form ) {
+		if ( ! states.has( form ) ) {
+			states.set( form, { revision: 0, saved: 0, timer: null } );
+		}
+		return states.get( form );
+	}
 	function save( form ) {
+		var state = stateOf( form );
+		clearTimeout( state.timer );
+		state.timer = null;
+		var revision = ++state.revision;
+		var data = { page: form.getAttribute( 'data-page' ), segment: form.getAttribute( 'data-segment' ), values: formValues( form ) };
 		notify( 'saving', __( 'Saving …', 'mlab-seo' ) );
-		wp.apiFetch( {
-			path: '/mlab-seo/v1/settings',
-			method: 'POST',
-			data: { page: form.getAttribute( 'data-page' ), segment: form.getAttribute( 'data-segment' ), values: formValues( form ) }
+		queue = queue.then( function () {
+			return wp.apiFetch( { path: '/mlab-seo/v1/settings', method: 'POST', data: data } );
 		} ).then( function () {
-			notify( 'ok', __( 'Saved', 'mlab-seo' ) );
-			loadPreviews( $( form ).closest( '.mlab-seo-segment' ) );
+			state.saved = revision;
+			if ( state.revision === revision ) {
+				notify( 'ok', __( 'Saved', 'mlab-seo' ) );
+				loadPreviews( $( form ).closest( '.mlab-seo-segment' ) );
+			}
 		} ).catch( failed );
 	}
 	function schedule( form, delay ) {
-		var key = form.getAttribute( 'data-segment' );
-		clearTimeout( timers[ key ] );
-		timers[ key ] = setTimeout( function () {
-			save( form );
-		}, delay );
+		var state = stateOf( form );
+		state.revision++;
+		clearTimeout( state.timer );
+		notify( 'saving', __( 'Unsaved changes', 'mlab-seo' ) );
+		state.timer = setTimeout( function () { save( form ); }, delay );
 	}
-	$wrap.on( 'change', '.mlab-seo-autosave', function ( e ) {
-		schedule( this, 'checkbox' === e.target.type || 'SELECT' === e.target.tagName ? 150 : 400 );
+	window.addEventListener( 'beforeunload', function ( e ) {
+		var dirty = false;
+		states.forEach( function ( state ) { dirty = dirty || state.saved !== state.revision; } );
+		if ( dirty ) { e.preventDefault(); e.returnValue = ''; }
 	} );
-	$wrap.on( 'input', '.mlab-seo-autosave input[type="text"], .mlab-seo-autosave textarea', function () {
-		schedule( this.form, 1200 );
-	} );
-	$wrap.on( 'submit', '.mlab-seo-autosave', function ( e ) {
-		e.preventDefault();
-		save( this );
-	} );
+	$wrap.on( 'change', '.mlab-seo-autosave', function () { schedule( this, 400 ); } );
+	$wrap.on( 'input', '.mlab-seo-autosave input[type="text"], .mlab-seo-autosave input[type="url"], .mlab-seo-autosave input[type="number"], .mlab-seo-autosave textarea', function () { schedule( this.form, 1200 ); } );
+	$wrap.on( 'submit', '.mlab-seo-autosave', function ( e ) { e.preventDefault(); save( this ); } );
 
 	/* AI writing: save or remove a key. The key is never read back, only its end is shown. */
 	function keyRequest( provider, key ) {

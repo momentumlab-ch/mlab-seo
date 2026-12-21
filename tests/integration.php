@@ -59,6 +59,7 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( &$calls, &$
 add_filter( 'mlab_seo_is_pro', '__return_true' );
 wp_set_current_user( 1 );
 update_option( 'blog_public', 1 );
+( new Post_Meta() )->register();
 if ( ! WP_Block_Type_Registry::get_instance()->is_registered( Answer::BLOCK ) ) { ( new Answer() )->register(); }
 
 $source = array( array( 'url' => 'https://example.org/evidence', 'label' => 'Evidence' ) );
@@ -166,6 +167,7 @@ $mock_mode = 'ok'; configure_ai(); delete_option( AI::USAGE );
 AI::ask( 'test', 'é', 'ü' );
 verify( AI::used() === 2, 'Unicode allowance uses characters, not bytes' );
 
+require __DIR__ . '/workflows.php';
 wp_delete_post( $id, true );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $subscriber );

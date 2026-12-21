@@ -121,6 +121,14 @@ final class Admin {
 	 * @return string
 	 */
 	public static function url( $page = self::PAGE, $segment = '', array $args = array() ) {
+		$routes = array( 'mlab-seo-search' => 'home', 'mlab-seo-ai' => 'visibility', 'mlab-seo-sitemap' => 'sitemap', 'mlab-seo-redirects' => 'redirects' );
+		if ( isset( $routes[ $page ] ) ) {
+			$segment = $segment ?: $routes[ $page ];
+			$page = 'visibility' === $segment ? 'mlab-seo-pages' : 'mlab-seo-settings';
+		}
+		if ( '' !== $segment ) {
+			$args['segment'] = $segment;
+		}
 		$url = add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
 		return '' !== $segment ? $url . '#' . $segment : $url;
 	}
@@ -148,6 +156,7 @@ final class Admin {
 				$label .= ' <span class="mlab-seo-menu-pro">Pro</span>';
 			}
 			add_submenu_page( self::PAGE, $page['title'] . ' ‹ ' . __( 'SEO', 'mlab-seo' ), $label, $cap, $slug, array( $this, 'render' ) );
+			if ( ! empty( $page['hidden'] ) ) { remove_submenu_page( self::PAGE, $slug ); }
 		}
 	}
 
@@ -195,15 +204,32 @@ final class Admin {
 		if ( '' === $page ) {
 			return;
 		}
-		wp_enqueue_media();
+		$definitions = mlab_seo_admin_pages();
+		$segments = $definitions[ $page ]['segments'];
+		$selected = isset( $_GET['segment'] ) ? sanitize_key( wp_unslash( $_GET['segment'] ) ) : (string) array_key_first( $segments ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Asset selection only.
+		$selected = isset( $segments[ $selected ] ) ? $selected : (string) array_key_first( $segments );
+		if ( array_intersect( array( 'default_image', 'org_logo' ), $segments[ $selected ]['keys'] ?? array() ) ) {
+			wp_enqueue_media();
+		}
 		wp_enqueue_style( 'mlab-seo-admin', MLAB_SEO_URL . 'assets/css/admin.css', array(), self::asset_version( 'assets/css/admin.css' ) );
 		self::script( 'mlab-seo-settings', 'assets/js/settings.js', array( 'jquery', 'wp-i18n', 'wp-api-fetch' ) );
+		$legacy_screen = ! empty( $definitions[ $page ]['hidden'] ) && 'mlab-seo-setup' !== $page;
+		$routes = array();
+		if ( $legacy_screen ) {
+			foreach ( array_keys( $segments ) as $key ) {
+				$routes[ $key ] = self::url( $page, $key );
+			}
+		}
+
 		wp_localize_script(
 			'mlab-seo-settings',
 			'mlabSeoSettings',
 			array(
 				'page'   => $page,
 				'legacy' => self::PAGE === $page ? self::legacy_tabs() : new \stdClass(),
+				'routes' => $routes ?: new \stdClass(),
+				'route' => $legacy_screen ? self::url( $page ) : '',
+				'segments' => array_keys( $segments ),
 			)
 		);
 		if ( 'mlab-seo-pages' === $page ) {

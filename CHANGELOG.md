@@ -3,6 +3,27 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.17.0] - 2026-12-21
+
+### Added
+- Three primary workspaces: Overview, Content and Settings. Four settings categories, plain-language page fields, practical next steps, local Montserrat fonts and responsive keyboard-accessible controls.
+- Combined SEO and answer draft overview; existing editor review and explicit publication approval retained.
+- Last ten page-sheet SEO edits can be undone, with per-page permissions and refusal to overwrite later field changes. Administrator settings export excludes API, licence and IndexNow keys.
+- Navigation/setting-preservation, privacy, export/cache, undo, language-adapter and real rendered-editor/settings regression checks.
+- New workflow messages translated into German (including Swiss variants), French and Italian.
+
+### Fixed
+- Write the MO hash-table offset required by WordPress’s legacy translation reader, including when no hash table is stored.
+- Preserve quoted JSON and backslashes when saving post metadata. Keep internal SEO fields restricted to REST edit context.
+- Exclude password-protected pages from sitemap queries; stop exporting page content on private sites or when all relevant post types are excluded. Flush exports on deletion and relevant visibility changes.
+- Preserve upstream robots.txt rules. Allowed AI crawlers inherit existing rules instead of receiving an unrestricted Allow directive.
+- Apply private/password-protected content restrictions to legacy AI title and translation workflows as well.
+- Serialise settings saves, retain visible failures and warn before leaving unsaved changes. Guard editor loading/saving and ignore stale asynchronous responses. Using a draft only discards it after a successful save.
+
+### Performance and compatibility
+- Render only the selected segment, load the media picker only where needed and shorten background link-check batches with a time budget between requests.
+- Preserve stored option keys, old form/API definitions, legacy screen URLs, editor features and multilingual adapters. No data reset or new frontend font/script request.
+
 ## [1.16.0] - 2026-12-21
 
 ### Added

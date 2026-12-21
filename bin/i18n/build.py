@@ -87,7 +87,8 @@ def write_mo(path, msgs):
         offs.append((len(ids), len(kb), len(strs), len(vb)))
         ids += kb + b'\0'; strs += vb + b'\0'
     n = len(keys); start = 28 + n * 16
-    out = struct.pack('<7I', 0x950412de, 0, n, 28, 28 + n * 8, 0, 0)
+    # WordPress's legacy MO reader requires the end-of-indices offset even without a hash table.
+    out = struct.pack('<7I', 0x950412de, 0, n, 28, 28 + n * 8, 0, start)
     otab = b''.join(struct.pack('<2I', l, start + o) for o, l, _, _ in offs)
     ttab = b''.join(struct.pack('<2I', l, start + len(ids) + o) for _, _, o, l in offs)
     open(path, 'wb').write(out + otab + ttab + ids + strs)

@@ -10,7 +10,7 @@
 namespace MomentumLab\SEO;
 
 defined( 'ABSPATH' ) || exit;
-// phpcs:disable WordPress.Security.NonceVerification.Missing -- Every admin-post handler calls verify() (capability + nonce) before reading the form.
+// phpcs:disable WordPress.Security.NonceVerification.Missing -- Handlers call verify() before reading forms; undo uses its own nonce plus Rest::undo() per-page capability check.
 
 /**
  * Handles settings, redirects, licence, access check, link check and imports.
@@ -21,6 +21,8 @@ final class Admin_Actions {
 	 * Registers hooks.
 	 */
 	public function hooks() {
+		add_action( 'admin_post_mlab_seo_undo', array( $this, 'handle_undo' ) );
+		add_action( 'admin_post_mlab_seo_export', array( $this, 'handle_export' ) );
 		add_action( 'admin_post_mlab_seo_save', array( $this, 'handle_settings' ) );
 		add_action( 'admin_post_mlab_seo_redirects', array( $this, 'handle_redirects' ) );
 		add_action( 'admin_post_mlab_seo_license', array( $this, 'handle_license' ) );
@@ -31,6 +33,24 @@ final class Admin_Actions {
 		add_action( 'admin_post_mlab_seo_bulk', array( $this, 'handle_bulk' ) );
 		add_action( 'admin_post_mlab_seo_setup_done', array( $this, 'handle_setup_done' ) );
 		add_action( 'admin_post_mlab_seo_ai_decide', array( $this, 'handle_ai_decide' ) );
+	}
+
+	/** Downloads settings without API keys, licence secrets or the IndexNow key. */
+	public function handle_export() {
+		$this->verify( 'mlab_seo_export', true );
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="mlab-seo-settings.json"' );
+		echo wp_json_encode( Settings::export(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON download, not HTML.
+		exit;
+	}
+
+	/** Restores one sheet edit after checking both the nonce and the page capability. */
+	public function handle_undo() {
+		check_admin_referer( 'mlab_seo_undo' );
+		$result = Rest::undo( isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0 );
+		if ( is_wp_error( $result ) ) { wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => 409 ) ); }
+		$this->back( Admin::PAGE, '', 'saved' );
 	}
 
 	/**

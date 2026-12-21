@@ -26,6 +26,11 @@ final class Crawlers {
 		add_filter( 'robots_txt', array( $this, 'robots_txt' ), 20, 2 );
 		add_action( 'parse_request', array( $this, 'serve' ), 0 );
 		add_action( 'save_post', array( self::class, 'flush_cache' ) );
+		add_action( 'deleted_post', array( self::class, 'flush_cache' ) );
+		add_action( 'update_option_blog_public', array( self::class, 'flush_cache' ) );
+		foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
+			add_action( $hook, array( self::class, 'meta_changed' ), 10, 3 );
+		}
 		add_action( 'update_option_' . Settings::OPTION, array( self::class, 'flush_cache' ) );
 	}
 
@@ -41,6 +46,19 @@ final class Crawlers {
 	/**
 	 * Clears the llms-full.txt cache.
 	 */
+	public static function meta_changed( $meta_id, $post_id, $key ) {
+		if ( in_array( $key, array( Post_Meta::PREFIX . 'noindex', Post_Meta::PREFIX . 'llms', Post_Meta::PREFIX . 'canonical', Post_Meta::PREFIX . 'title', Post_Meta::PREFIX . 'description' ), true ) ) {
+			self::flush_cache();
+		}
+		if ( in_array( $key, array( Post_Meta::PREFIX . 'noindex', Post_Meta::PREFIX . 'description', Post_Meta::PREFIX . 'score' ), true ) ) {
+			Dashboard::flush_cache();
+		}
+		if ( in_array( $key, array( Post_Meta::PREFIX . 'noindex', Post_Meta::PREFIX . 'canonical' ), true ) ) {
+			Content_Audit::flush_cache();
+		}
+	}
+
+	/** Clears exported content after visibility, content or settings change. */
 	public static function flush_cache() {
 		delete_transient( self::FULL_CACHE );
 		Media::flush_cache();
@@ -59,8 +77,7 @@ final class Crawlers {
 		if ( ! $is_public ) {
 			return $output;
 		}
-		$path = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
-		$out  = "User-agent: *\nDisallow: {$path}wp-admin/\nAllow: {$path}wp-admin/admin-ajax.php\nDisallow: {$path}?s=\n";
+		$out = rtrim( $output ) . "\n";
 
 		$out .= self::ai_bot_rules();
 
@@ -78,26 +95,21 @@ final class Crawlers {
 	}
 
 	/**
-	 * Robots.txt groups for AI crawlers, allowed first, then blocked.
+	 * Blocked AI crawler groups. Allowed crawlers inherit upstream rules.
 	 *
 	 * @return string
 	 */
 	private static function ai_bot_rules() {
-		$allowed = array();
 		$blocked = array();
 		foreach ( (array) Settings::get( 'ai_bots' ) as $bot => $allow ) {
 			if ( isset( Settings::AI_BOTS[ $bot ] ) ) {
-				if ( $allow ) {
-					$allowed[] = $bot;
-				} else {
+				if ( ! $allow ) {
 					$blocked[] = $bot;
 				}
 			}
 		}
 		$out = '';
-		if ( $allowed ) {
-			$out .= "\n# AI crawlers: allowed\nUser-agent: " . implode( "\nUser-agent: ", $allowed ) . "\nAllow: /\n";
-		}
+
 		if ( $blocked ) {
 			$out .= "\n# AI crawlers: blocked\nUser-agent: " . implode( "\nUser-agent: ", $blocked ) . "\nDisallow: /\n";
 		}
@@ -108,7 +120,7 @@ final class Crawlers {
 	 * Serves /llms.txt and /llms-full.txt.
 	 */
 	public function serve() {
-		if ( ! Settings::get( 'llms_enabled' ) ) {
+		if ( ! Settings::get( 'llms_enabled' ) || ! get_option( 'blog_public' ) ) {
 			return;
 		}
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
@@ -138,10 +150,13 @@ final class Crawlers {
 	 */
 	private static function query_listed_posts() {
 		$types = Sitemap::post_types();
+		if ( ! get_option( 'blog_public' ) || ! $types ) {
+			return array();
+		}
 		return get_posts(
 			array_merge(
 				array(
-					'post_type'      => $types ? $types : array( 'page' ),
+					'post_type'      => $types,
 					'post_status'    => 'publish',
 					'posts_per_page' => 100 * max( 1, count( Multilingual::languages() ) ),
 					'orderby'        => array(
@@ -169,7 +184,7 @@ final class Crawlers {
 		);
 		$posts   = self::query_listed_posts();
 		foreach ( $posts as $post ) {
-			if ( Post_Meta::get( $post->ID, 'noindex' ) ) {
+			if ( Context::for_post( $post->ID )['noindex'] ) {
 				continue;
 			}
 			$mode = Post_Meta::get( $post->ID, 'llms' );
@@ -329,6 +344,9 @@ final class Crawlers {
 	 * @return string
 	 */
 	public static function llms_full() {
+		if ( ! get_option( 'blog_public' ) ) {
+			return '';
+		}
 		$cached = get_transient( self::FULL_CACHE );
 		if ( is_string( $cached ) ) {
 			return $cached;

@@ -1,6 +1,6 @@
 #
 msgid ""
-msgstr "Project-Id-Version: MomentumLab SEO 1.16.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2026-12-21T17:32:00+00:00\nPO-Revision-Date: 2026-12-21 17:32+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_DE_formal\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
+msgstr "Project-Id-Version: MomentumLab SEO 1.17.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2026-12-21T20:20:07+00:00\nPO-Revision-Date: 2026-12-21 20:20+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_DE_formal\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
 #: mlab-seo.php inc/class-admin.php:92 inc/class-meta-box.php:47
@@ -3401,3 +3401,207 @@ msgstr "Erstellt Entwürfe für SEO-Titel, Beschreibungen, AEO-/GEO-Antworten, F
 #: inc/class-visibility.php
 msgid "nosnippet limits previews. Also check HTTP headers, CDN rules and any data-nosnippet attributes on the live page."
 msgstr "nosnippet begrenzt Vorschauen. Prüfe auch HTTP-Header, CDN-Regeln und data-nosnippet-Attribute auf der tatsächlichen Seite."
+
+#: parts/admin/overview.php
+msgid "%1$d pages allowed in search engines, %2$d not checked yet."
+msgstr "%1$d Seiten für Suchmaschinen freigegeben, %2$d noch nicht geprüft."
+
+#: inc/admin-pages.php
+msgid "AI assistance"
+msgstr "KI-Unterstützung"
+
+#: inc/admin-pages.php parts/admin/overview.php
+msgid "AI drafts"
+msgstr "KI-Entwürfe"
+
+#: parts/admin/pages-sheet.php
+msgid "AI only suggests text. Check its accuracy before saving."
+msgstr "KI schlägt nur Texte vor. Prüfe die Aussagen vor dem Speichern."
+
+#: inc/admin-pages.php
+msgid "Access for AI services"
+msgstr "Zugriff für KI-Dienste"
+
+#: parts/admin/pages-ai.php
+msgid "An answer draft is ready. Open the page editor to review its facts and sources before inserting it."
+msgstr "Ein Antwortentwurf ist bereit. Öffne den Seiteneditor und prüfe Aussagen und Quellen, bevor du ihn einfügst."
+
+#: inc/admin-pages.php
+msgid "Answers for AI search"
+msgstr "Antworten für KI-Suche"
+
+#: parts/admin/overview.php
+msgid "Check your pages"
+msgstr "Seiten prüfen"
+
+#: inc/admin-pages.php
+msgid "Checks"
+msgstr "Prüfungen"
+
+#: parts/admin/overview.php
+msgid "Concrete next steps below"
+msgstr "Konkrete nächste Schritte unten"
+
+#: inc/admin-pages.php
+msgid "Content"
+msgstr "Inhalte"
+
+#: inc/admin-pages.php
+msgid "Defaults for pages"
+msgstr "Vorgaben für Seiten"
+
+#: parts/admin/pages-sheet.php
+msgid "Description in search results"
+msgstr "Beschreibung in der Suche"
+
+#: parts/admin/overview.php
+msgid "Detailed checks and technical status"
+msgstr "Detaillierte Prüfungen und technischer Status"
+
+#: assets/js/pages.js
+msgid "Discard unsaved changes?"
+msgstr "Ungespeicherte Änderungen verwerfen?"
+
+#: parts/admin/pages-sheet.php
+msgid "Empty: use the search description"
+msgstr "Leer: Beschreibung aus der Suche verwenden"
+
+#: inc/admin-pages.php
+msgid "Everything important at a glance"
+msgstr "Alles Wichtige auf einen Blick"
+
+#: parts/admin/pages-sheet.php
+msgid "Include in the website summary for AI"
+msgstr "In die Website-Zusammenfassung für KI aufnehmen"
+
+#: parts/admin/pages-sheet.php
+msgid "Main search term"
+msgstr "Wichtigster Suchbegriff"
+
+#: inc/admin-pages.php
+msgid "Name and search preview"
+msgstr "Name und Suchvorschau"
+
+#: parts/admin/pages-sheet.php
+msgid "Name in the navigation path"
+msgstr "Name im Navigationspfad"
+
+#: parts/admin/overview.php
+msgid "Needs attention"
+msgstr "Zu prüfen"
+
+#: parts/admin/overview.php
+msgid "Open and improve your pages"
+msgstr "Seiten öffnen und verbessern"
+
+#: parts/admin/pages-sheet.php
+msgid "Original address of this content"
+msgstr "Originaladresse dieses Inhalts"
+
+#: parts/admin/overview.php
+msgid "Published pages"
+msgstr "Veröffentlichte Seiten"
+
+#: parts/admin/pages-ai.php
+msgid "Review answer draft"
+msgstr "Antwortentwurf prüfen"
+
+#: parts/admin/overview.php
+msgid "Review suggestions before approving (limited list)"
+msgstr "Vorschläge vor Freigabe prüfen (begrenzte Liste)"
+
+#: inc/admin-pages.php
+msgid "See what needs attention, understand why, and improve one page at a time."
+msgstr "Erkenne, was fehlt und warum es hilft. Verbessere deine Seiten Schritt für Schritt."
+
+#: parts/admin/page.php
+msgid "Settings categories"
+msgstr "Einstellungsbereiche"
+
+#: inc/admin-pages.php
+msgid "Start with your website details. Technical options are available when you need them."
+msgstr "Beginne mit den Angaben zu deiner Website. Technische Optionen findest du bei Bedarf."
+
+#: assets/js/pages.js
+msgid "The page could not be loaded. Please try again."
+msgstr "Die Seite konnte nicht geladen werden. Versuche es erneut."
+
+#: parts/admin/overview.php
+msgid "These checks describe your website settings and content. They do not confirm Google indexing or rankings."
+msgstr "Diese Prüfungen bewerten Einstellungen und Inhalte deiner Website. Sie bestätigen weder eine Aufnahme bei Google noch Platzierungen."
+
+#: parts/admin/pages-ai.php
+msgid "This list shows up to 200 pages per draft type. Drafts never publish automatically."
+msgstr "Diese Liste zeigt bis zu 200 Seiten je Entwurfsart. Entwürfe werden nie automatisch veröffentlicht."
+
+#: parts/admin/pages-sheet.php
+msgid "Title in search results"
+msgstr "Titel in der Suche"
+
+#: parts/admin/pages-sheet.php
+msgid "Turn off for pages that should not appear in search results."
+msgstr "Ausschalten, wenn diese Seite nicht in Suchergebnissen erscheinen soll."
+
+#: parts/admin/pages-sheet.php
+msgid "Type of page"
+msgstr "Art der Seite"
+
+#: assets/js/settings.js
+msgid "Unsaved changes"
+msgstr "Ungespeicherte Änderungen"
+
+#: inc/admin-pages.php
+msgid "Website"
+msgstr "Website"
+
+#: inc/admin-pages.php
+msgid "Website summary for AI"
+msgstr "Website-Zusammenfassung für KI"
+
+#: parts/admin/pages-sheet.php
+msgid "Write a clear title and a helpful description. Check the preview, then save. The preview is an example; search engines may display different text."
+msgstr "Schreibe einen klaren Titel und eine hilfreiche Beschreibung. Prüfe die Vorschau und speichere. Die Vorschau ist ein Beispiel; Suchmaschinen können andere Texte anzeigen."
+
+#: parts/admin/overview.php
+msgid "Your next steps"
+msgstr "Deine nächsten Schritte"
+
+#: parts/admin/overview.php
+msgid "allowed in search engines"
+msgstr "für die Suche freigegeben"
+
+#: parts/admin/overview.php
+msgid "excluded from search"
+msgstr "von der Suche ausgeschlossen"
+
+#: parts/admin/tab-import.php
+msgid "Back up your settings"
+msgstr "Einstellungen sichern"
+
+#: parts/admin/tab-import.php
+msgid "Download your settings before making larger changes. API keys and licence secrets are excluded. This export does not include page content or individual page SEO fields."
+msgstr "Lade deine Einstellungen vor grösseren Änderungen herunter. API- und Lizenzschlüssel bleiben ausgeschlossen. Der Export enthält keine Seiteninhalte oder einzelnen SEO-Felder."
+
+#: parts/admin/tab-import.php
+msgid "Export settings"
+msgstr "Einstellungen exportieren"
+
+#: inc/class-rest.php
+msgid "There is no saved SEO change to undo."
+msgstr "Es gibt keine gespeicherte SEO-Änderung zum Zurücknehmen."
+
+#: inc/class-rest.php
+msgid "These fields have changed since. Open the page to review them instead."
+msgstr "Diese Felder wurden inzwischen geändert. Öffne die Seite, um die aktuellen Werte zu prüfen."
+
+#: parts/admin/overview.php
+msgid "Undo last SEO change"
+msgstr "Letzte SEO-Änderung zurücknehmen"
+
+#: inc/class-rest.php
+msgid "You may not edit this page."
+msgstr "Du darfst diese Seite nicht bearbeiten."
+
+#: inc/class-rest.php
+msgid "A field contains invalid or overly long text. Shorten it and try again."
+msgstr "Ein Feld enthält ungültigen oder zu langen Text. Kürze ihn und versuche es erneut."

@@ -13,6 +13,16 @@ defined( 'ABSPATH' ) || exit;
 $counts          = Import::detect();
 $redirect_counts = Redirect_Import::detect();
 ?>
+<section class="mlab-seo-card">
+	<h2><?php esc_html_e( 'Back up your settings', 'mlab-seo' ); ?></h2>
+	<p><?php esc_html_e( 'Download your settings before making larger changes. API keys and licence secrets are excluded. This export does not include page content or individual page SEO fields.', 'mlab-seo' ); ?></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="mlab_seo_export" />
+		<?php wp_nonce_field( 'mlab_seo_export' ); ?>
+		<button type="submit" class="mlab-seo-btn"><?php esc_html_e( 'Export settings', 'mlab-seo' ); ?></button>
+	</form>
+</section>
+
 <p><?php esc_html_e( 'Switching from another SEO plugin? Take over SEO titles, meta descriptions, focus keywords, noindex and nofollow, canonical URLs and social titles, descriptions and images. Categories and tags are included for Yoast SEO, Rank Math and SEOPress.', 'mlab-seo' ); ?></p>
 <p>
 	<?php

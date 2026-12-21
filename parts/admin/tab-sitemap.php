@@ -30,12 +30,8 @@ defined( 'ABSPATH' ) || exit;
 			<a class="mlab-seo-btn" href="<?php echo esc_url( Admin::url( 'mlab-seo-ai', 'indexnow' ) ); ?>"><?php esc_html_e( 'Turn on', 'mlab-seo' ); ?></a>
 		<?php endif; ?>
 	</div>
-	<div class="mlab-seo-row">
-		<span class="mlab-seo-dot is-<?php echo '' !== Settings::get( 'verify_google' ) ? 'good' : 'ok'; ?>"></span>
-		<div class="mlab-seo-row__label"><?php esc_html_e( 'Google: no automatic ping exists any more. Submit the address above once in Search Console.', 'mlab-seo' ); ?></div>
-		<a class="mlab-seo-btn" href="https://search.google.com/search-console/sitemaps" target="_blank" rel="noopener"><?php esc_html_e( 'Search Console', 'mlab-seo' ); ?> ↗</a>
-	</div>
 </div>
+<?php Admin::part( 'search-console-status' ); ?>
 <table class="form-table" role="presentation">
 	<tr><th scope="row"><?php esc_html_e( 'Content types', 'mlab-seo' ); ?></th><td>
 		<?php foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type_object ) : ?>

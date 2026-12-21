@@ -26,12 +26,8 @@ $open = array_slice( array_filter( Dashboard::checks(), fn ( $item ) => 'good' !
 			<?php endif; ?>
 		</div>
 	<?php endforeach; ?>
-	<div class="mlab-seo-row">
-		<span class="mlab-seo-dot is-ok"></span>
-		<div class="mlab-seo-row__label"><?php esc_html_e( 'Submit the sitemap once in Google Search Console. Google has no automatic way for this any more.', 'mlab-seo' ); ?></div>
-		<a class="mlab-seo-btn" href="https://search.google.com/search-console/sitemaps" target="_blank" rel="noopener"><?php esc_html_e( 'Search Console', 'mlab-seo' ); ?> ↗</a>
-	</div>
 </div>
+<?php Admin::part( 'search-console-status' ); ?>
 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 	<input type="hidden" name="action" value="mlab_seo_setup_done" />
 	<?php wp_nonce_field( 'mlab_seo_setup_done' ); ?>

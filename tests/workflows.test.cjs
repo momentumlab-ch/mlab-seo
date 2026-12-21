@@ -86,5 +86,13 @@ function script(w, file) { w.eval(fs.readFileSync(path.join(root,'assets/js',fil
  submit(); await tick(); pending.shift().resolve(); await tick(); await tick();
  check(sw.document.querySelector('.mlab-seo-saved').textContent==='Saved','a failed request does not block retries');
  settings.dom.window.close();
+ const consoleFixture=JSON.parse(fs.readFileSync(path.join(__dirname,'console-ui.result.json'),'utf8'));
+ const consoleDOM=new JSDOM(consoleFixture.html);
+ const externalForm=consoleDOM.window.document.querySelector('#mlab-seo-console-check');
+ check(externalForm && !externalForm.closest('.mlab-seo-autosave'),'Search Console check form is outside the settings form');
+ const consoleButton=consoleDOM.window.document.querySelector('button[form="mlab-seo-console-check"]');
+ check(consoleButton && consoleButton.form===externalForm && !externalForm.classList.contains('mlab-seo-autosave'),'check button targets its nonce-protected form instead of saving unrelated settings');
+ check(!!externalForm.querySelector('[name="_wpnonce"]'),'explicit check includes a WordPress nonce');
+ consoleDOM.window.close();
  console.log(`PASS: ${assertions} workflow assertions`);
 })().catch(error=>{console.error(error);process.exit(1);});

@@ -23,6 +23,7 @@ final class Admin_Actions {
 	public function hooks() {
 		add_action( 'admin_post_mlab_seo_undo', array( $this, 'handle_undo' ) );
 		add_action( 'admin_post_mlab_seo_export', array( $this, 'handle_export' ) );
+		add_action( 'admin_post_mlab_seo_search_console', array( $this, 'handle_search_console' ) );
 		add_action( 'admin_post_mlab_seo_save', array( $this, 'handle_settings' ) );
 		add_action( 'admin_post_mlab_seo_redirects', array( $this, 'handle_redirects' ) );
 		add_action( 'admin_post_mlab_seo_license', array( $this, 'handle_license' ) );
@@ -33,6 +34,19 @@ final class Admin_Actions {
 		add_action( 'admin_post_mlab_seo_bulk', array( $this, 'handle_bulk' ) );
 		add_action( 'admin_post_mlab_seo_setup_done', array( $this, 'handle_setup_done' ) );
 		add_action( 'admin_post_mlab_seo_ai_decide', array( $this, 'handle_ai_decide' ) );
+	}
+
+	/** Explicit, nonce-protected read using the existing Insights connection. */
+	public function handle_search_console() {
+		$this->verify( 'mlab_seo_search_console', true );
+		$result = Search_Console_Status::refresh();
+		$page = isset( $_POST['return_page'] ) ? sanitize_key( wp_unslash( $_POST['return_page'] ) ) : '';
+		$segment = isset( $_POST['return_segment'] ) ? sanitize_key( wp_unslash( $_POST['return_segment'] ) ) : '';
+		if ( ! in_array( $page, array( Admin::PAGE, 'mlab-seo-settings', 'mlab-seo-setup' ), true ) || ! isset( mlab_seo_admin_pages()[ $page ]['segments'][ $segment ] ) ) {
+			$page = 'mlab-seo-settings';
+			$segment = 'sitemap';
+		}
+		$this->back( $page, $segment, is_wp_error( $result ) ? 'console_wait' : 'console_checked' );
 	}
 
 	/** Downloads settings without API keys, licence secrets or the IndexNow key. */
@@ -309,6 +323,8 @@ final class Admin_Actions {
 	 */
 	private static function notice_messages() {
 		return array(
+			'console_wait'       => array( 'info', __( 'No new check was started. Review the connection in Insights, or wait a minute if a refresh is already running.', 'mlab-seo' ) ),
+			'console_checked'    => array( 'info', __( 'Check finished. The Google status is shown below.', 'mlab-seo' ) ),
 			'saved'              => array( 'success', __( 'Settings saved.', 'mlab-seo' ) ),
 			'ai_approved'        => array( 'success', __( 'Approved. The texts are now the SEO title and description.', 'mlab-seo' ) ),
 			'ai_rejected'        => array( 'success', __( 'Rejected. The draft was deleted.', 'mlab-seo' ) ),

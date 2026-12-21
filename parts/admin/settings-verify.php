@@ -13,7 +13,8 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included inside Admin::part(), the variables are local.
 
 ?>
-<p class="mlab-seo-hint"><?php esc_html_e( 'Confirms that you own the website, for example in Google Search Console. Paste the code or the whole meta tag.', 'mlab-seo' ); ?></p>
+<?php Admin::part( 'search-console-status' ); ?>
+<p class="mlab-seo-hint"><?php esc_html_e( 'Optional verification tags. If your website is already verified through DNS or another method, leave these fields empty. These codes do not connect a Google account or check the sitemap.', 'mlab-seo' ); ?></p>
 <table class="form-table" role="presentation">
 	<?php Fields::rows( array_keys( Settings::VERIFY ) ); ?>
 </table>

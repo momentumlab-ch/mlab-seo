@@ -290,9 +290,12 @@ final class Dashboard {
 		if ( ! get_option( Admin::SETUP_DONE ) ) {
 			$extra[] = self::item( 'ok', __( 'The quick setup is not finished. Four short steps cover the basics.', 'mlab-seo' ), Admin::url( 'mlab-seo-setup' ), __( 'Start', 'mlab-seo' ) );
 		}
-		if ( defined( 'MLAB_INSIGHTS_VERSION' ) && menu_page_url( 'mlab-insights', false ) ) {
-			$extra[] = self::item( 'good', __( 'Google results are analysed in MomentumLab Insights: clicks, search terms, chances.', 'mlab-seo' ), menu_page_url( 'mlab-insights', false ), __( 'Open', 'mlab-seo' ) );
+		$console = Search_Console_Status::get();
+		$tone = Search_Console_Status::tone( $console['state'] );
+		if ( 'neutral' !== $tone ) {
+			$extra[] = self::item( $tone, Search_Console_Status::label( $console['state'] ), Admin::url( 'mlab-seo-settings', 'sitemap' ), __( 'Show', 'mlab-seo' ) );
 		}
+
 		return array_merge(
 			$extra,
 			array(
@@ -302,9 +305,6 @@ final class Dashboard {
 			'' !== Settings::get( 'home_description' ) || '' !== Post_Meta::get( (int) get_option( 'page_on_front' ), 'description' )
 				? self::item( 'good', __( 'The home page has a description.', 'mlab-seo' ) )
 				: self::item( 'ok', __( 'The home page has no description yet.', 'mlab-seo' ), Admin::url( 'mlab-seo-search', 'home' ), __( 'Add', 'mlab-seo' ) ),
-			'' !== Settings::get( 'verify_google' )
-				? self::item( 'good', __( 'Google Search Console is verified.', 'mlab-seo' ) )
-				: self::item( 'ok', __( 'Google Search Console is not verified here. Not needed if you verified it another way.', 'mlab-seo' ), Admin::url( 'mlab-seo-settings', 'verify' ), __( 'Verify', 'mlab-seo' ) ),
 			)
 		);
 	}

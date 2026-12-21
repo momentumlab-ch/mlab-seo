@@ -1,3 +1,6 @@
 .DS_Store
 *.zip
 /vendor/
+__pycache__/
+*.pyc
+tests/*.result.json

@@ -483,3 +483,6 @@ fieldset[disabled] textarea { cursor: not-allowed; }
 .mlab-seo-app .mlab-seo-saved { font-size: 14px; padding: 12px 18px; border-radius: 9px; }
 @media (prefers-reduced-motion: reduce) { .mlab-seo-app *, .mlab-seo-sheet * { animation: none !important; transition: none !important; } }
 @media (max-width: 782px) { .mlab-seo-app { padding: 8px 0 20px; } .mlab-seo-summary { grid-template-columns: 1fr; } .mlab-seo-groups { gap: 3px; } .mlab-seo-groups a { padding: 10px 12px; } .mlab-seo-nav a { padding: 12px 14px; } }
+
+.mlab-seo-console { margin: 0 0 24px; }
+.mlab-seo-console .mlab-seo-dot { display: inline-block; margin-right: 6px; }

@@ -2,7 +2,7 @@ name: Tests
 on:
   pull_request:
   push:
-    branches: [main, 'feat/clear-workflows', 'fix/setup-route']
+    branches: [main, 'feat/clear-workflows', 'fix/setup-route', 'feat/insights-search-console']
 permissions:
   contents: read
 jobs:
@@ -38,4 +38,4 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/mlab-runner/node_modules
         run: node tests/workflows.test.cjs
       - name: Show integration result
-        run: cat tests/*.result.json
+        run: cat tests/integration-*.result.json

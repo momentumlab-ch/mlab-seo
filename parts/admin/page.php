@@ -93,5 +93,14 @@ $has_groups = ! empty( $admin_page['groups'] );
 		</section>
 	<?php endforeach; ?>
 
+	<?php if ( Search_Console_Status::can_refresh() ) : ?>
+		<form method="post" id="mlab-seo-console-check" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="mlab_seo_search_console" />
+			<input type="hidden" name="return_page" value="<?php echo esc_attr( $slug ); ?>" />
+			<input type="hidden" name="return_segment" value="<?php echo esc_attr( $selected ); ?>" />
+			<?php wp_nonce_field( 'mlab_seo_search_console', '_wpnonce', false ); ?>
+		</form>
+	<?php endif; ?>
+
 	<p class="mlab-seo-credit"><?php esc_html_e( 'MomentumLab SEO by MomentumLab', 'mlab-seo' ); ?> · <a href="https://momentumlab.ch/" target="_blank" rel="noopener">momentumlab.ch</a> · <?php echo esc_html( MLAB_SEO_VERSION ); ?></p>
 </div>

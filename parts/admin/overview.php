@@ -30,6 +30,7 @@ $links  = array_merge(
 	)
 );
 ?>
+<?php Admin::part( 'search-console-status' ); ?>
 <div class="mlab-seo-grid is-3 mlab-seo-summary">
 	<a class="mlab-seo-card" href="<?php echo esc_url( Admin::pages_url() ); ?>"><span><?php esc_html_e( 'Published pages', 'mlab-seo' ); ?></span><b><?php echo (int) $stats['total']; ?></b><small><?php esc_html_e( 'Open and improve your pages', 'mlab-seo' ); ?></small></a>
 	<a class="mlab-seo-card" href="#mlab-seo-tasks"><span><?php esc_html_e( 'Needs attention', 'mlab-seo' ); ?></span><b><?php echo count( $open ); ?></b><small><?php esc_html_e( 'Concrete next steps below', 'mlab-seo' ); ?></small></a>

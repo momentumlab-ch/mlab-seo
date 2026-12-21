@@ -3702,3 +3702,131 @@ msgstr ""
 #: inc/class-rest.php
 msgid "A field contains invalid or overly long text. Shorten it and try again."
 msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "A check is running or was just completed. Please wait a minute."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "A recorded sitemap does not mean that all pages are indexed."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "An administrator can check the Search Console connection in Insights."
+msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "Check finished. The Google status is shown below."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Check now"
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Check the connection in Insights first."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Checked through Insights"
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Choose and connect this website in Insights first."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Configure in Insights"
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Configured in Insights. The sitemap status has not been checked yet."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Details in Insights"
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Google Search Console status"
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Google lists another sitemap address. Compare the details in Insights."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Google lists no submitted sitemap for this website."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Google reports errors for this sitemap. Review the details in Insights."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Last check:"
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Last read by Google:"
+msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "No new check was started. Review the connection in Insights, or wait a minute if a refresh is already running."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Open Search Console"
+msgstr ""
+
+#: parts/admin/settings-verify.php
+msgid "Optional verification tags. If your website is already verified through DNS or another method, leave these fields empty. These codes do not connect a Google account or check the sitemap."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Saved result from Insights"
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Search Console status is not checked here. Connect through Insights to check it."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Sitemap found. Google reports warnings; review them in Insights."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Sitemap recorded and read by Google. No sitemap errors reported."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Sitemap submitted. Google is still processing it."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Sitemap submitted. No Google download has been reported yet."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "The last check is out of date. Check again for a current status."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "The status could not be checked. This does not mean your website is missing from Google."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "The website selected in Insights does not match this website."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "This installation has a different address. Review the connection in Insights first."
+msgstr ""
+
+#: inc/class-search-console-status.php
+msgid "Update Insights to enable this check."
+msgstr ""
+
+#: parts/admin/search-console-status.php
+msgid "Website selected in Insights:"
+msgstr ""

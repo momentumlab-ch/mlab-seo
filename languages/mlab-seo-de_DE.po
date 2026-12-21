@@ -1,6 +1,6 @@
 #
 msgid ""
-msgstr "Project-Id-Version: MomentumLab SEO 1.17.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2026-12-21T20:20:07+00:00\nPO-Revision-Date: 2026-12-21 20:20+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_DE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
+msgstr "Project-Id-Version: MomentumLab SEO 1.18.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2026-12-21T21:24:16+00:00\nPO-Revision-Date: 2026-12-21 21:24+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_DE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
 #: mlab-seo.php inc/class-admin.php:92 inc/class-meta-box.php:47
@@ -3605,3 +3605,131 @@ msgstr "Du darfst diese Seite nicht bearbeiten."
 #: inc/class-rest.php
 msgid "A field contains invalid or overly long text. Shorten it and try again."
 msgstr "Ein Feld enthält ungültigen oder zu langen Text. Kürze ihn und versuche es erneut."
+
+#: inc/class-search-console-status.php
+msgid "A check is running or was just completed. Please wait a minute."
+msgstr "Eine Prüfung läuft oder wurde gerade abgeschlossen. Warte bitte eine Minute."
+
+#: parts/admin/search-console-status.php
+msgid "A recorded sitemap does not mean that all pages are indexed."
+msgstr "Eine erfasste Sitemap bedeutet nicht, dass alle Seiten bei Google aufgenommen sind."
+
+#: inc/class-search-console-status.php
+msgid "An administrator can check the Search Console connection in Insights."
+msgstr "Ein Administrator kann die Search-Console-Verbindung in Insights prüfen."
+
+#: inc/class-admin-actions.php
+msgid "Check finished. The Google status is shown below."
+msgstr "Prüfung abgeschlossen. Der Google-Status steht unten."
+
+#: parts/admin/search-console-status.php
+msgid "Check now"
+msgstr "Jetzt prüfen"
+
+#: inc/class-search-console-status.php
+msgid "Check the connection in Insights first."
+msgstr "Prüfe zuerst die Verbindung in Insights."
+
+#: parts/admin/search-console-status.php
+msgid "Checked through Insights"
+msgstr "Über Insights geprüft"
+
+#: inc/class-search-console-status.php
+msgid "Choose and connect this website in Insights first."
+msgstr "Wähle und verbinde diese Website zuerst in Insights."
+
+#: parts/admin/search-console-status.php
+msgid "Configure in Insights"
+msgstr "In Insights einrichten"
+
+#: inc/class-search-console-status.php
+msgid "Configured in Insights. The sitemap status has not been checked yet."
+msgstr "In Insights eingerichtet. Der Sitemap-Status wurde noch nicht geprüft."
+
+#: parts/admin/search-console-status.php
+msgid "Details in Insights"
+msgstr "Details in Insights"
+
+#: parts/admin/search-console-status.php
+msgid "Google Search Console status"
+msgstr "Status der Google Search Console"
+
+#: inc/class-search-console-status.php
+msgid "Google lists another sitemap address. Compare the details in Insights."
+msgstr "Google führt eine andere Sitemap-Adresse auf. Vergleiche die Details in Insights."
+
+#: inc/class-search-console-status.php
+msgid "Google lists no submitted sitemap for this website."
+msgstr "Google führt für diese Website keine eingereichte Sitemap auf."
+
+#: inc/class-search-console-status.php
+msgid "Google reports errors for this sitemap. Review the details in Insights."
+msgstr "Google meldet Fehler für diese Sitemap. Prüfe die Details in Insights."
+
+#: parts/admin/search-console-status.php
+msgid "Last check:"
+msgstr "Zuletzt geprüft:"
+
+#: parts/admin/search-console-status.php
+msgid "Last read by Google:"
+msgstr "Letzter Abruf durch Google:"
+
+#: inc/class-admin-actions.php
+msgid "No new check was started. Review the connection in Insights, or wait a minute if a refresh is already running."
+msgstr "Keine neue Prüfung gestartet. Prüfe die Verbindung in Insights oder warte eine Minute, falls bereits eine Aktualisierung läuft."
+
+#: parts/admin/search-console-status.php
+msgid "Open Search Console"
+msgstr "Search Console öffnen"
+
+#: parts/admin/settings-verify.php
+msgid "Optional verification tags. If your website is already verified through DNS or another method, leave these fields empty. These codes do not connect a Google account or check the sitemap."
+msgstr "Optionale Bestätigungscodes. Ist deine Website bereits über DNS oder anders bestätigt, lasse diese Felder leer. Die Codes verbinden kein Google-Konto und prüfen keine Sitemap."
+
+#: parts/admin/search-console-status.php
+msgid "Saved result from Insights"
+msgstr "Gespeichertes Ergebnis aus Insights"
+
+#: inc/class-search-console-status.php
+msgid "Search Console status is not checked here. Connect through Insights to check it."
+msgstr "Der Search-Console-Status wird hier nicht geprüft. Mit einer Verbindung über Insights lässt er sich prüfen."
+
+#: inc/class-search-console-status.php
+msgid "Sitemap found. Google reports warnings; review them in Insights."
+msgstr "Sitemap gefunden. Google meldet Warnungen; prüfe sie in Insights."
+
+#: inc/class-search-console-status.php
+msgid "Sitemap recorded and read by Google. No sitemap errors reported."
+msgstr "Sitemap bei Google erfasst und abgerufen. Keine Sitemap-Fehler gemeldet."
+
+#: inc/class-search-console-status.php
+msgid "Sitemap submitted. Google is still processing it."
+msgstr "Sitemap eingereicht. Google verarbeitet sie noch."
+
+#: inc/class-search-console-status.php
+msgid "Sitemap submitted. No Google download has been reported yet."
+msgstr "Sitemap eingereicht. Ein Abruf durch Google wurde noch nicht gemeldet."
+
+#: inc/class-search-console-status.php
+msgid "The last check is out of date. Check again for a current status."
+msgstr "Die letzte Prüfung ist veraltet. Prüfe erneut für einen aktuellen Status."
+
+#: inc/class-search-console-status.php
+msgid "The status could not be checked. This does not mean your website is missing from Google."
+msgstr "Der Status konnte nicht geprüft werden. Das bedeutet nicht, dass deine Website bei Google fehlt."
+
+#: inc/class-search-console-status.php
+msgid "The website selected in Insights does not match this website."
+msgstr "Die in Insights ausgewählte Website passt nicht zu dieser Website."
+
+#: inc/class-search-console-status.php
+msgid "This installation has a different address. Review the connection in Insights first."
+msgstr "Diese Installation hat eine andere Adresse. Prüfe zuerst die Verbindung in Insights."
+
+#: inc/class-search-console-status.php
+msgid "Update Insights to enable this check."
+msgstr "Aktualisiere Insights, um diese Prüfung zu nutzen."
+
+#: parts/admin/search-console-status.php
+msgid "Website selected in Insights:"
+msgstr "In Insights ausgewählte Website:"

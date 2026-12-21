@@ -2,7 +2,7 @@
 
 # MomentumLab SEO
 
-Suchmaschinen- und KI-Optimierung für WordPress: Titel, Meta-Beschreibungen, Google-Vorschau mit SEO-Check, Social-Vorschauen, schema.org, Sitemap, robots.txt und llms.txt.
+SEO, AEO und GEO für WordPress: Metadaten, strukturierte Daten und hilfreiche Antworten optimieren – optional unterstützt durch Claude und OpenAI.
 
 | | |
 |---|---|

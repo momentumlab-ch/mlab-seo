@@ -273,12 +273,14 @@ final class AI_Suggestions {
 		update_post_meta(
 			$post_id,
 			self::META,
-			array(
-				'kind'     => $kind,
-				'lang'     => $lang,
-				'from'     => $from,
-				'time'     => time(),
-				'variants' => $variants,
+			wp_slash(
+				array(
+					'kind'     => $kind,
+					'lang'     => $lang,
+					'from'     => $from,
+					'time'     => time(),
+					'variants' => $variants,
+				)
 			)
 		);
 	}

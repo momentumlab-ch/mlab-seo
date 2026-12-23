@@ -486,3 +486,20 @@ fieldset[disabled] textarea { cursor: not-allowed; }
 
 .mlab-seo-console { margin: 0 0 24px; }
 .mlab-seo-console .mlab-seo-dot { display: inline-block; margin-right: 6px; }
+
+/* Redirects and the 404 list on phones: one card per row instead of columns that are too narrow to type in. */
+@media (max-width: 782px) {
+	.mlab-seo-app :is(.mlab-seo-redirects, .mlab-seo-404) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.mlab-seo-app :is(.mlab-seo-redirects, .mlab-seo-404),
+	.mlab-seo-app :is(.mlab-seo-redirects, .mlab-seo-404) tbody,
+	.mlab-seo-app :is(.mlab-seo-redirects, .mlab-seo-404) tr,
+	.mlab-seo-app :is(.mlab-seo-redirects, .mlab-seo-404) td { display: block; width: auto; }
+	.mlab-seo-app :is(.mlab-seo-redirects, .mlab-seo-404) tr { padding: 12px; }
+	.mlab-seo-app :is(.mlab-seo-redirects, .mlab-seo-404) td { padding: 4px 0; overflow-wrap: anywhere; }
+	.mlab-seo-app :is(.mlab-seo-redirects, .mlab-seo-404) td[data-label]::before { content: attr(data-label) ": "; color: #646970; }
+	.mlab-seo-app .mlab-seo-redirects input[type="text"],
+	.mlab-seo-app .mlab-seo-redirects select,
+	.mlab-seo-app .mlab-seo-404 input[type="text"] { width: 100%; max-width: none; }
+	.mlab-seo-app .mlab-seo-row-remove { min-width: 44px; min-height: 44px; }
+	.mlab-seo-app fieldset { min-width: 0; }
+}

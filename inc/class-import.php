@@ -184,7 +184,7 @@ final class Import {
 			}
 			$value = Post_Meta::sanitize_field( $field, $value );
 			if ( '' !== $value && 0 !== $value ) {
-				update_post_meta( $post_id, Post_Meta::PREFIX . $field, $value );
+				update_post_meta( $post_id, Post_Meta::PREFIX . $field, wp_slash( $value ) );
 				$changed = true;
 			}
 		}
@@ -324,11 +324,7 @@ final class Import {
 				$out[ $field ] = $cast( $values[ $field ] );
 			}
 		}
-		$out = array_merge( $out, self::normalize_robots( $values, $source ) );
-		if ( $term ) {
-			unset( $out['nofollow'], $out['robots'] );
-		}
-		return $out;
+		return array_merge( $out, self::normalize_robots( $values, $source ) );
 	}
 
 	/**

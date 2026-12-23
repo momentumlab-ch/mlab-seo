@@ -1,4 +1,5 @@
-"""German AEO/GEO messages. New untranslated French/Italian messages fall back to English."""
+"""AEO/GEO messages: German here, French and Italian in visibility_fr_it.py."""
+from visibility_fr_it import FR_IT
 DE = {
     '1. Access and identity': '1. Zugriff und Identität',
     '2. Answers people can trust': '2. Vertrauenswürdige Antworten',
@@ -87,4 +88,4 @@ DE = {
     'Writes drafts for SEO titles, descriptions, AEO/GEO answers, FAQs and content recommendations with your own Claude (Anthropic API) or OpenAI account. Nothing is published automatically. This is a Pro feature.': 'Erstellt Entwürfe für SEO-Titel, Beschreibungen, AEO-/GEO-Antworten, FAQs und Inhaltsempfehlungen mit deinem eigenen Claude- (Anthropic-API) oder OpenAI-Konto. Nichts wird automatisch veröffentlicht. Dies ist eine Pro-Funktion.',
     'nosnippet limits previews. Also check HTTP headers, CDN rules and any data-nosnippet attributes on the live page.': 'nosnippet begrenzt Vorschauen. Prüfe auch HTTP-Header, CDN-Regeln und data-nosnippet-Attribute auf der tatsächlichen Seite.',
 }
-TRANSLATIONS = {key: (value, '', '') for key, value in DE.items()}
+TRANSLATIONS = {key: (value, *FR_IT.get(key, ('', ''))) for key, value in DE.items()}

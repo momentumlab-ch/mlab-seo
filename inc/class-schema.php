@@ -29,10 +29,10 @@ final class Schema {
 				'@context' => 'https://schema.org',
 				'@graph'   => $graph,
 			),
-			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG
 		);
-		// The JSON is encoded; only a closing script tag could break out, so it is escaped.
-		echo '<script type="application/ld+json">' . str_replace( '</', '<\/', (string) $json ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// JSON_HEX_TAG: neither "</script>" nor "<!--" in a text can change where the script element ends.
+		echo '<script type="application/ld+json">' . (string) $json . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**

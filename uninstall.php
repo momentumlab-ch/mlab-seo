@@ -7,6 +7,8 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+global $wpdb;
+
 /**
  * Set MLAB_SEO_KEEP_DATA to true in wp-config.php to keep all SEO data on uninstall.
  */
@@ -18,6 +20,10 @@ foreach ( array( 'mlab_seo_settings', 'mlab_seo_license', 'mlab_seo_redirects', 
 	delete_option( $mlab_seo_option );
 }
 delete_transient( 'mlab_seo_llms_full' );
+delete_transient( 'mlab_seo_llms' );
+delete_transient( 'mlab_seo_page_stats' );
+delete_transient( 'mlab_seo_404_suggest' );
+delete_post_meta_by_key( '_mlab_seo_history' );
 delete_transient( 'mlab_seo_access_check' );
 delete_transient( 'mlab_seo_content_audit' );
 delete_transient( 'mlab_seo_orphans' );
@@ -28,6 +34,12 @@ delete_transient( 'mlab_seo_media_' . md5( 'sitemap-images.xml' ) );
 delete_transient( 'mlab_seo_media_' . md5( 'sitemap-videos.xml' ) );
 delete_site_transient( 'mlab_seo_github_release' );
 delete_site_option( 'external_updates-mlab-seo' );
+// Transients with a key of the user or the connection in their name.
+foreach ( array( 'mlab_seo_gsc_', 'mlab_seo_ai_user_' ) as $mlab_seo_prefix ) {
+	foreach ( array( '_transient_', '_transient_timeout_' ) as $mlab_seo_type ) {
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $mlab_seo_type . $mlab_seo_prefix ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WordPress has no function for transients by prefix.
+	}
+}
 wp_clear_scheduled_hook( 'mlab_seo_license_check' );
 wp_clear_scheduled_hook( 'mlab_seo_link_check_week' );
 wp_unschedule_hook( 'mlab_seo_link_check_batch' );

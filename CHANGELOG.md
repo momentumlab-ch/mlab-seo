@@ -3,6 +3,29 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.18.1] - 2026-12-23
+
+### Security
+- The text of password-protected pages no longer appears in the meta description or the social media tags.
+- Redirects with a regular expression: a visitor can no longer change the domain of the target through the address. Rules that take the whole domain from the address, for example `^/go/(.*)` to `https://$1`, no longer redirect.
+- Texts with HTML comments or script tags can no longer break the structured data and the page after it.
+- AI writing: at most 60 requests per user and hour for everyone except administrators (filter `mlab_seo_ai_user_limit`).
+
+### Fixed
+- Saving long lists of redirects no longer loses rows when the server limits the number of form fields. An incomplete list is never saved.
+- Redirects to themselves are skipped instead of looping.
+- Redirects within the website keep the query of the address, for example campaign parameters (filter `mlab_seo_redirect_keep_query`).
+- Imported 307 redirects stay 307 when the list is saved.
+- Imported texts and AI drafts keep their backslashes.
+- robots.txt lists the WordPress sitemap only once.
+- Focus keyword check: recognises umlauts written as ae, oe, ue and addresses in other scripts.
+- Redirects and the 404 list are usable on phones.
+- French and Italian: 86 missing texts added. German for Germany uses ß.
+
+### Changed
+- llms.txt, the suggestions of the 404 list and the redirect import need far fewer database queries.
+- Uninstalling also removes the remaining caches and the change history.
+
 ## [1.18.0] - 2026-12-21
 
 ### Added

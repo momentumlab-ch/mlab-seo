@@ -20,6 +20,11 @@ final class Crawlers {
 	const FULL_CACHE = 'mlab_seo_llms_full';
 
 	/**
+	 * Transient with the text of llms.txt per language, so repeated requests cost no database work.
+	 */
+	const LLMS_CACHE = 'mlab_seo_llms';
+
+	/**
 	 * Registers hooks.
 	 */
 	public function hooks() {
@@ -27,7 +32,9 @@ final class Crawlers {
 		add_action( 'parse_request', array( $this, 'serve' ), 0 );
 		add_action( 'save_post', array( self::class, 'flush_cache' ) );
 		add_action( 'deleted_post', array( self::class, 'flush_cache' ) );
-		add_action( 'update_option_blog_public', array( self::class, 'flush_cache' ) );
+		foreach ( array( 'blog_public', 'blogname', 'blogdescription', 'permalink_structure', 'home' ) as $option ) {
+			add_action( 'update_option_' . $option, array( self::class, 'flush_cache' ) );
+		}
 		foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
 			add_action( $hook, array( self::class, 'meta_changed' ), 10, 3 );
 		}
@@ -61,6 +68,7 @@ final class Crawlers {
 	/** Clears exported content after visibility, content or settings change. */
 	public static function flush_cache() {
 		delete_transient( self::FULL_CACHE );
+		delete_transient( self::LLMS_CACHE );
 		Media::flush_cache();
 	}
 
@@ -86,10 +94,10 @@ final class Crawlers {
 			$out .= "\n" . $extra . "\n";
 		}
 		if ( get_option( 'blog_public' ) ) {
-			$out .= "\nSitemap: " . home_url( '/wp-sitemap.xml' ) . "\n";
-			foreach ( Media::sitemap_urls() as $url ) {
-				$out .= 'Sitemap: ' . $url . "\n";
-			}
+			$urls = array_merge( array( home_url( '/wp-sitemap.xml' ) ), Media::sitemap_urls() );
+			// WordPress itself already lists its sitemap.
+			$urls = array_filter( $urls, fn ( $url ) => ! preg_match( '#^Sitemap:\s*' . preg_quote( $url, '#' ) . '\s*$#mi', $out ) );
+			$out .= $urls ? "\nSitemap: " . implode( "\nSitemap: ", $urls ) . "\n" : '';
 		}
 		return $out;
 	}
@@ -129,7 +137,7 @@ final class Crawlers {
 		$file = '' === $base ? $path : ( str_starts_with( $path, $base . '/' ) ? substr( $path, strlen( $base ) + 1 ) : '' );
 
 		if ( 'llms.txt' === $file ) {
-			$body = self::llms();
+			$body = self::llms_cached();
 		} elseif ( 'llms-full.txt' === $file && Settings::get( 'llms_full' ) && License::is_pro() ) {
 			$body = self::llms_full();
 		} else {
@@ -217,6 +225,22 @@ final class Crawlers {
 			}
 		);
 		return $posts;
+	}
+
+	/**
+	 * Text of llms.txt from the cache. Flushed whenever a page or a setting changes.
+	 *
+	 * @return string
+	 */
+	private static function llms_cached() {
+		$cache = get_transient( self::LLMS_CACHE );
+		$cache = is_array( $cache ) ? $cache : array();
+		$key   = md5( home_url( '/' ) . '|' . get_locale() . '|' . Multilingual::current() );
+		if ( ! isset( $cache[ $key ] ) ) {
+			$cache[ $key ] = self::llms();
+			set_transient( self::LLMS_CACHE, $cache, HOUR_IN_SECONDS );
+		}
+		return $cache[ $key ];
 	}
 
 	/**

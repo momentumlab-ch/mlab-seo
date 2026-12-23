@@ -3830,3 +3830,15 @@ msgstr ""
 #: parts/admin/search-console-status.php
 msgid "Website selected in Insights:"
 msgstr ""
+
+#: parts/admin/tab-redirects.php
+msgid "307 temporary"
+msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "Nothing was saved: the server did not receive the complete list of redirects. Your existing redirects are unchanged. Reload the page and try again."
+msgstr ""
+
+#: inc/class-ai.php
+msgid "You have sent many AI requests in the last hour. Please try again later."
+msgstr ""

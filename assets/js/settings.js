@@ -276,6 +276,26 @@
 			$row.find( 'input' ).first().trigger( 'focus' );
 		}
 	}
+	/* All rows travel in one field: PHP drops form fields above its limit (max_input_vars). */
+	$wrap.find( '.mlab-seo-redirects' ).closest( 'form' ).on( 'submit', function () {
+		var $table = $( this ).find( '.mlab-seo-redirects' );
+		var rows = $table.find( 'tbody tr' ).map( function () {
+			var $row = $( this );
+			return {
+				from: $row.find( '[name$="[from]"]' ).val(),
+				to: $row.find( '[name$="[to]"]' ).val(),
+				code: $row.find( '[name$="[code]"]' ).val(),
+				regex: $row.find( '[name$="[regex]"]' ).prop( 'checked' ) ? 1 : 0
+			};
+		} ).get();
+		$( this ).find( '[name="mlab_seo_redirects_json"]' ).remove();
+		$( '<input type="hidden" name="mlab_seo_redirects_json">' ).val( JSON.stringify( rows ) ).appendTo( this );
+		$table.find( 'input, select' ).prop( 'disabled', true );
+	} );
+	/* Back in the browser history: the fields must be editable again. */
+	$( window ).on( 'pageshow', function () {
+		$wrap.find( '.mlab-seo-redirects' ).find( 'input, select' ).prop( 'disabled', false );
+	} );
 	$wrap.on( 'click', '.mlab-seo-row-add', function () {
 		addRow( '' );
 	} );

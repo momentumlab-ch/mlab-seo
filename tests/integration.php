@@ -169,6 +169,7 @@ verify( AI::used() === 2, 'Unicode allowance uses characters, not bytes' );
 
 require __DIR__ . '/workflows.php';
 require __DIR__ . '/search-console.php';
+require __DIR__ . '/hardening.php';
 wp_delete_post( $id, true );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $subscriber );

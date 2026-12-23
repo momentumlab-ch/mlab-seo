@@ -12,8 +12,9 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included inside Admin::part(), the variables are local.
 
 Redirects::tidy_log();
-$rules = Redirects::rules();
-$log   = Redirects::log();
+$rules   = Redirects::rules();
+$log     = array_slice( Redirects::log(), 0, 30, true );
+$targets = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) );
 ?>
 <p><?php esc_html_e( 'Send visitors and search engines from old addresses to the new page, so links and rankings are kept.', 'mlab-seo' ); ?></p>
 <?php if ( ! $pro ) : ?>
@@ -34,15 +35,17 @@ $log   = Redirects::log();
 						<td><select name="mlab_seo_redirects[<?php echo (int) $i; ?>][code]" aria-label="<?php esc_attr_e( 'Type', 'mlab-seo' ); ?>">
 							<option value="301" <?php selected( (int) ( $rule['code'] ?? 301 ), 301 ); ?>><?php esc_html_e( '301 permanent', 'mlab-seo' ); ?></option>
 							<option value="302" <?php selected( (int) ( $rule['code'] ?? 301 ), 302 ); ?>><?php esc_html_e( '302 temporary', 'mlab-seo' ); ?></option>
+							<option value="307" <?php selected( (int) ( $rule['code'] ?? 301 ), 307 ); ?>><?php esc_html_e( '307 temporary', 'mlab-seo' ); ?></option>
 							<option value="410" <?php selected( (int) ( $rule['code'] ?? 301 ), 410 ); ?>><?php esc_html_e( '410 deleted', 'mlab-seo' ); ?></option>
 						</select></td>
 						<td><label><input type="checkbox" name="mlab_seo_redirects[<?php echo (int) $i; ?>][regex]" value="1" <?php checked( ! empty( $rule['regex'] ) ); ?> /> <?php esc_html_e( 'Regex', 'mlab-seo' ); ?></label></td>
-						<td><?php echo (int) Redirects::hits( $rule ); ?></td>
+						<td data-label="<?php esc_attr_e( 'Hits', 'mlab-seo' ); ?>"><?php echo (int) Redirects::hits( $rule ); ?></td>
 						<td><button type="button" class="button-link mlab-seo-row-remove" aria-label="<?php esc_attr_e( 'Remove', 'mlab-seo' ); ?>">×</button></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
 		</table>
+		<input type="hidden" name="mlab_seo_redirects_end" value="1" />
 		<p class="description"><?php esc_html_e( 'Regex: the old address is a regular expression, for example ^/blog/(.*)$ with the target /news/$1.', 'mlab-seo' ); ?></p>
 		<p><button type="button" class="button mlab-seo-row-add"><?php esc_html_e( 'Add redirect', 'mlab-seo' ); ?></button> <?php submit_button( __( 'Save redirects', 'mlab-seo' ), 'primary', 'submit', false ); ?></p>
 
@@ -52,7 +55,7 @@ $log   = Redirects::log();
 			<table class="widefat striped mlab-seo-404">
 				<thead><tr><th><?php esc_html_e( 'Address', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Requests', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Last', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Redirect to', 'mlab-seo' ); ?></th><th></th></tr></thead>
 				<tbody>
-					<?php foreach ( array_slice( $log, 0, 30, true ) as $log_path => $row ) : ?>
+					<?php foreach ( $log as $log_path => $row ) : ?>
 						<?php
 						$ref = (string) ( $row['ref'] ?? '' );
 						?>
@@ -67,9 +70,9 @@ $log   = Redirects::log();
 								</span>
 							<?php endif; ?>
 							</td>
-							<td><?php echo (int) $row['count']; ?></td>
-							<td><?php echo esc_html( wp_date( get_option( 'date_format' ), (int) $row['last'] ) ); ?></td>
-							<td><input type="text" class="widefat" name="mlab_seo_404_target[<?php echo esc_attr( md5( $log_path ) ); ?>]" value="<?php echo esc_attr( Redirects::suggest( $log_path ) ); ?>" placeholder="/neue-seite/" aria-label="<?php esc_attr_e( 'Redirect to', 'mlab-seo' ); ?>" /></td>
+							<td data-label="<?php esc_attr_e( 'Requests', 'mlab-seo' ); ?>"><?php echo (int) $row['count']; ?></td>
+							<td data-label="<?php esc_attr_e( 'Last', 'mlab-seo' ); ?>"><?php echo esc_html( wp_date( get_option( 'date_format' ), (int) $row['last'] ) ); ?></td>
+							<td><input type="text" class="widefat" name="mlab_seo_404_target[<?php echo esc_attr( md5( $log_path ) ); ?>]" value="<?php echo esc_attr( $targets[ $log_path ] ?? '' ); ?>" placeholder="/neue-seite/" aria-label="<?php esc_attr_e( 'Redirect to', 'mlab-seo' ); ?>" /></td>
 							<td class="mlab-seo-404__actions"><button type="submit" class="button button-small" name="mlab_seo_404_fix" value="<?php echo esc_attr( $log_path ); ?>"><?php esc_html_e( 'Redirect', 'mlab-seo' ); ?></button> <button type="submit" class="button-link" name="mlab_seo_404_ignore" value="<?php echo esc_attr( $log_path ); ?>"><?php esc_html_e( 'Ignore', 'mlab-seo' ); ?></button></td>
 						</tr>
 					<?php endforeach; ?>

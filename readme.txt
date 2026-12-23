@@ -4,7 +4,7 @@ Tags: seo, schema, llms.txt, ai, sitemap
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.18.0
+Stable tag: 1.18.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,15 @@ Developer hooks
 * Define `MLAB_SEO_KEEP_DATA` as `true` to keep all SEO data when the plugin is deleted.
 
 == Changelog ==
+
+= 1.18.1 =
+* Sicherheit: Texte passwortgeschützter Seiten erscheinen nicht mehr in Beschreibung und Social-Media-Angaben.
+* Sicherheit: Weiterleitungen mit Regex lassen sich nicht mehr auf fremde Domains umlenken. Strukturierte Daten sind gegen eingeschleusten Code geschützt.
+* Behoben: Lange Weiterleitungslisten werden vollständig gespeichert. Kampagnen-Parameter bleiben bei internen Weiterleitungen erhalten, Endlosschleifen werden verhindert.
+* Behoben: Der Fokus-Keyword-Check erkennt Umlaute in der Adresse (ae, oe, ue).
+* Weiterleitungen und 404-Liste lassen sich auf dem Smartphone bedienen.
+* Französisch und Italienisch vervollständigt.
+* Schneller: llms.txt, 404-Vorschläge und Import von Weiterleitungen.
 
 = 1.16.0 =
 * AEO/GEO workspace and per-page editorial checks with no ranking guarantees.

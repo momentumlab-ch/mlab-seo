@@ -58,12 +58,36 @@
 		return text( parse( html ) );
 	}
 
+	/* A keyword as it can appear in an address. WordPress writes ä as ae on German websites and as a on others;
+	   scripts without Latin letters stay as they are. */
+	function slugForms( keyword ) {
+		var german = { 'ä': 'ae', 'ö': 'oe', 'ü': 'ue' };
+		var swiss = keyword.replace( /ß/g, 'ss' );
+		return [ swiss, swiss.replace( /[äöü]/g, function ( c ) {
+			return german[ c ];
+		} ) ].map( function ( form ) {
+			return form.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).normalize( 'NFC' ).replace( /[^\p{L}\p{N}]+/gu, '-' ).replace( /^-|-$/g, '' );
+		} ).filter( Boolean );
+	}
+
+	function isInUrl( keyword, address ) {
+		var url = address;
+		try {
+			url = decodeURIComponent( address );
+		} catch ( e ) {
+			// A malformed address is compared as it is.
+		}
+		url = url.toLowerCase().normalize( 'NFC' );
+		return slugForms( keyword ).some( function ( form ) {
+			return url.indexOf( form ) > -1;
+		} );
+	}
+
 	function keywordChecks( add, input, body, plain, words ) {
 		var focus = input.focus;
 		var title = input.title.toLowerCase();
 		var desc = input.desc.toLowerCase();
 		var re = new RegExp( '(^|[^\\p{L}\\p{N}])' + escapeRegExp( focus ) + '(?=$|[^\\p{L}\\p{N}])', 'giu' );
-		var slugFocus = focus.normalize( 'NFD' ).replace( /[̀-ͯ]/g, '' ).replace( /[^a-z0-9]+/g, '-' );
 		var intro = text( body.querySelector( 'p' ) ).toLowerCase();
 		var headings = Array.prototype.map.call( body.querySelectorAll( 'h2,h3' ), text ).join( ' ' ).toLowerCase();
 		var hits = ( plain.toLowerCase().match( re ) || [] ).length;
@@ -73,7 +97,7 @@
 		add( desc.indexOf( focus ) > -1 ? 'good' : 'ok', desc.indexOf( focus ) > -1 ? __( 'The focus keyword is in the meta description.', 'mlab-seo' ) : __( 'Use the focus keyword in the meta description.', 'mlab-seo' ) );
 		add( intro.indexOf( focus ) > -1 ? 'good' : 'ok', intro.indexOf( focus ) > -1 ? __( 'The focus keyword appears in the first paragraph.', 'mlab-seo' ) : __( 'Mention the focus keyword in the first paragraph.', 'mlab-seo' ) );
 		if ( ! input.isFront ) {
-			var inUrl = decodeURIComponent( input.slug || input.url || '' ).toLowerCase().indexOf( slugFocus ) > -1;
+			var inUrl = isInUrl( focus, input.slug || input.url || '' );
 			add( inUrl ? 'good' : 'ok', inUrl ? __( 'The focus keyword is in the URL.', 'mlab-seo' ) : __( 'The URL does not contain the focus keyword.', 'mlab-seo' ) );
 		}
 		add( headings.indexOf( focus ) > -1 ? 'good' : 'ok', headings.indexOf( focus ) > -1 ? __( 'The focus keyword appears in a subheading.', 'mlab-seo' ) : __( 'Use the focus keyword in at least one subheading (H2 or H3).', 'mlab-seo' ) );

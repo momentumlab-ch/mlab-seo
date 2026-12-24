@@ -101,6 +101,16 @@ final class Admin {
 	}
 
 	/**
+	 * Whether the current user may change a setting. Some stay with administrators even when editors may use the SEO screens.
+	 *
+	 * @param string $key Setting.
+	 * @return bool
+	 */
+	public static function may_change( $key ) {
+		return empty( mlab_seo_options()[ $key ]['admin'] ) || current_user_can( self::admin_capability() );
+	}
+
+	/**
 	 * Button that leads to the licence form, or a note for users who may not open it.
 	 *
 	 * @return string HTML.

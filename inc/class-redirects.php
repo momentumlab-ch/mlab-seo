@@ -51,6 +51,16 @@ final class Redirects {
 	const RATE_LIMIT = 30;
 
 	/**
+	 * Longer request paths are neither matched nor logged: they come from attacks, not from links.
+	 */
+	const MAX_PATH = 1000;
+
+	/**
+	 * Transient with the suggested targets of the 404 list. Each one needs a search in the database.
+	 */
+	const SUGGESTIONS = 'mlab_seo_404_suggest';
+
+	/**
 	 * Registers hooks.
 	 */
 	public function hooks() {
@@ -59,6 +69,8 @@ final class Redirects {
 		add_action( 'template_redirect', array( $this, 'attachment_page' ), 5 );
 		add_action( 'template_redirect', array( $this, 'archive_off' ), 5 );
 		add_action( 'post_updated', array( $this, 'slug_changed' ), 10, 3 );
+		add_action( 'save_post', array( self::class, 'flush_suggestions' ) );
+		add_action( 'deleted_post', array( self::class, 'flush_suggestions' ) );
 	}
 
 	/**
@@ -163,8 +175,26 @@ final class Redirects {
 	 * @return string
 	 */
 	public static function request_path() {
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
+		return self::site_path( self::request_uri() );
+	}
+
+	/**
+	 * Address of the current request as sent by the visitor.
+	 *
+	 * @return string
+	 */
+	private static function request_uri() {
+		return isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	}
+
+	/**
+	 * Normalised path of an address, without the folder WordPress is installed in.
+	 *
+	 * @param string $url URL or path.
+	 * @return string
+	 */
+	private static function site_path( $url ) {
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$base = rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
 		if ( '' !== $base && str_starts_with( $path, $base ) ) {
 			$path = substr( $path, strlen( $base ) );
@@ -221,19 +251,28 @@ final class Redirects {
 	 * @return bool Whether the rule was valid.
 	 */
 	public static function import( array $row ) {
-		$rule = self::sanitize_rule( wp_slash( $row ), array() );
-		if ( ! $rule ) {
-			return false;
-		}
-		$rules   = array_filter(
-			self::rules(),
-			function ( $existing ) use ( $rule ) {
-				return $existing['from'] !== $rule['from'];
+		return 1 === self::import_all( array( $row ) );
+	}
+
+	/**
+	 * Adds imported rules in one write; rules for the same address are replaced.
+	 *
+	 * @param array[] $rows Rows with from, to, code and regex, unslashed.
+	 * @return int Number of added rules.
+	 */
+	public static function import_all( array $rows ) {
+		$new = array();
+		foreach ( $rows as $row ) {
+			$rule = self::sanitize_rule( wp_slash( $row ), array() );
+			if ( $rule ) {
+				$new[ $rule['from'] ] = $rule;
 			}
-		);
-		$rules[] = $rule;
-		update_option( self::OPTION, array_values( $rules ), true );
-		return true;
+		}
+		if ( $new ) {
+			$kept = array_filter( self::rules(), fn ( $rule ) => ! isset( $new[ $rule['from'] ] ) );
+			update_option( self::OPTION, array_merge( array_values( $kept ), array_values( $new ) ), true );
+		}
+		return count( $new );
 	}
 
 	/**
@@ -294,13 +333,43 @@ final class Redirects {
 		if ( ! @preg_match( self::pattern( $rule['from'] ), $path, $m ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A broken pattern simply does not match.
 			return null;
 		}
-		return preg_replace_callback(
-			'/\$(\d)/',
-			function ( $ref ) use ( $m ) {
-				return $m[ (int) $ref[1] ] ?? '';
-			},
-			$rule['to']
-		);
+		return self::fill_target( $rule['to'], $m );
+	}
+
+	/**
+	 * Puts the captured groups into the target. A visitor controls the captured text, so it must not be able
+	 * to change the domain: with ^/old(.*) and https://example.com$1, "/old.evil.net" leads nowhere.
+	 *
+	 * @param string $to     Target with $1 to $9.
+	 * @param array  $groups Captured groups.
+	 * @return string|null Null when the text would change the domain.
+	 */
+	private static function fill_target( $to, array $groups ) {
+		$domain = preg_match( '#^https?://[^/?\#]*#i', $to, $found ) ? $found[0] : '';
+		preg_match_all( '/\$(\d)/', $domain, $refs, PREG_OFFSET_CAPTURE );
+		foreach ( $refs[1] as $ref ) {
+			$is_last = strlen( $domain ) === $ref[1] + 1;
+			$allowed = $is_last ? '#^(?:$|[/?\#])#D' : '/^[a-z0-9.-]*$/iD';
+			if ( ! preg_match( $allowed, $groups[ (int) $ref[0] ] ?? '' ) ) {
+				return null;
+			}
+		}
+		return preg_replace_callback( '/\$(\d)/', fn ( $ref ) => $groups[ (int) $ref[1] ] ?? '', $to );
+	}
+
+	/**
+	 * Whether a target leads back to the requested address and would redirect forever.
+	 *
+	 * @param string $target Target path or URL.
+	 * @param string $path   Normalised request path.
+	 * @return bool
+	 */
+	private static function is_loop( $target, $path ) {
+		$url = str_starts_with( $target, '/' ) ? home_url( $target ) : $target;
+		if ( strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) !== strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
+			return false;
+		}
+		return self::site_path( $url ) === $path;
 	}
 
 	/**
@@ -312,9 +381,12 @@ final class Redirects {
 		}
 		$rules = self::rules();
 		$path  = self::request_path();
+		if ( strlen( $path ) > self::MAX_PATH ) {
+			return;
+		}
 		foreach ( $rules as $rule ) {
 			$target = self::match( $rule, $path );
-			if ( null === $target ) {
+			if ( null === $target || ( 410 !== (int) $rule['code'] && self::is_loop( $target, $path ) ) ) {
 				continue;
 			}
 			self::count_hit( $rule['from'] );
@@ -347,7 +419,7 @@ final class Redirects {
 			$hits = get_option( self::HITS, array() );
 			$hits = is_array( $hits ) ? $hits : array();
 		}
-		return (int) ( $rule['hits'] ?? 0 ) + (int) ( $hits[ md5( $rule['from'] ) ] ?? 0 );
+		return (int) ( $rule['hits'] ?? 0 ) + (int) ( $hits[ md5( $rule['from'] ?? '' ) ] ?? 0 );
 	}
 
 	/**
@@ -367,6 +439,21 @@ final class Redirects {
 	}
 
 	/**
+	 * Keeps the query of the request (for example campaign parameters) on a redirect within the website.
+	 * A target with its own query stays as it is.
+	 *
+	 * @param string $url Target URL.
+	 * @return string
+	 */
+	private static function with_query( $url ) {
+		$query = (string) wp_parse_url( self::request_uri(), PHP_URL_QUERY );
+		if ( '' === $query || str_contains( $url, '?' ) || str_contains( $url, '#' ) || ! apply_filters( 'mlab_seo_redirect_keep_query', true, $url ) ) {
+			return $url;
+		}
+		return $url . '?' . $query;
+	}
+
+	/**
 	 * Sends the redirect or the 410 status and ends the request.
 	 *
 	 * @param int    $code   HTTP status.
@@ -378,7 +465,7 @@ final class Redirects {
 			nocache_headers();
 			exit;
 		}
-		$target = str_starts_with( $target, '/' ) ? home_url( $target ) : $target;
+		$target = str_starts_with( $target, '/' ) ? self::with_query( home_url( $target ) ) : $target;
 		wp_redirect( $target, $code, 'MomentumLab SEO' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Targets are set by administrators and may be external.
 		exit;
 	}
@@ -391,6 +478,9 @@ final class Redirects {
 			return;
 		}
 		$path = self::request_path();
+		if ( strlen( $path ) > self::MAX_PATH ) {
+			return;
+		}
 		if ( preg_match( '#\.(php|env|git|sql|bak|zip)$|^/wp-(admin|includes|content)/|^/\.well-known/#i', $path ) ) {
 			return; // Bot probes, not real visitors.
 		}
@@ -498,12 +588,36 @@ final class Redirects {
 		$path   = self::normalize( $path );
 		$target = trim( sanitize_text_field( $target ) );
 		$target = str_starts_with( $target, '/' ) ? $target : esc_url_raw( $target, array( 'https', 'http' ) );
-		if ( '/' === $path || '' === $target || self::normalize( $target ) === $path ) {
+		if ( '/' === $path || '' === $target || self::is_loop( $target, $path ) ) {
 			return false;
 		}
 		self::add( $path, $target );
 		self::forget( $path );
 		return true;
+	}
+
+	/** A changed page can make a suggested target wrong. */
+	public static function flush_suggestions() {
+		delete_transient( self::SUGGESTIONS );
+	}
+
+	/**
+	 * Suggested targets for several addresses, cached for an hour.
+	 *
+	 * @param string[] $paths Paths from the 404 list.
+	 * @return array<string,string> Path => target.
+	 */
+	public static function suggestions( array $paths ) {
+		$cached = get_transient( self::SUGGESTIONS );
+		$known  = array_intersect_key( is_array( $cached ) ? $cached : array(), array_flip( $paths ) );
+		$new    = array_diff( $paths, array_map( 'strval', array_keys( $known ) ) );
+		foreach ( $new as $path ) {
+			$known[ $path ] = self::suggest( $path );
+		}
+		if ( $new ) {
+			set_transient( self::SUGGESTIONS, $known, HOUR_IN_SECONDS );
+		}
+		return $known;
 	}
 
 	/**

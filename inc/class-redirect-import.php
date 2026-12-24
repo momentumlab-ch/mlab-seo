@@ -49,11 +49,7 @@ final class Redirect_Import {
 	 * @return int Number of imported redirects.
 	 */
 	public static function run( $source ) {
-		$rows = self::rows( $source );
-		foreach ( $rows as $row ) {
-			Redirects::import( $row );
-		}
-		return count( $rows );
+		return Redirects::import_all( self::rows( $source ) );
 	}
 
 	/**

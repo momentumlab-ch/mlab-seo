@@ -282,6 +282,9 @@ final class Context {
 	 * @return string
 	 */
 	public static function auto_description( $post ) {
+		if ( '' !== $post->post_password ) {
+			return ''; // Also after the password was entered: a page cache could serve the text to others.
+		}
 		$text = '' !== $post->post_excerpt ? $post->post_excerpt : excerpt_remove_blocks( self::strip_shortcodes( $post->post_content ) );
 		$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $text ) ) );
 		if ( mb_strlen( $text ) <= 160 ) {

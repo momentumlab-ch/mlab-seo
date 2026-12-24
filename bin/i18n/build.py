@@ -6,7 +6,8 @@ Usage (from the repository root, Python 3 and PHP 8 needed, no other tools):
                                           rebuilds .mo, .l10n.php, the JSON files for JavaScript and the .pot
 
 New texts: add an entry to T (or P for plurals) in translations.py, German first, then French, then Italian.
-Existing translations are never changed. The version in the file headers is read from mlab-seo.php.
+Existing translations are never changed, only empty ones are filled.
+The texts use the Swiss spelling (ss). SHARP_S turns the listed word stems into ß for the locales of Germany. The version in the file headers is read from mlab-seo.php.
 """
 import json, re, sys, hashlib, struct, datetime, os, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -67,6 +68,24 @@ def fmt(e, pot=False):
         out.append('msgstr "%s"' % ('' if pot else q(e['str'].get(0, ''))))
     return '\n'.join(out)
 
+def is_empty(e): return e['id'] != '' and not e['str'].get(0)
+
+def fill_empty(ents, idx):
+    """Fills entries that exist without a translation, for example texts first added in German only."""
+    for e in ents:
+        if e['ctx'] is None and e['plural'] is None and is_empty(e) and e['id'] in trans.T:
+            e['str'][0] = trans.T[e['id']][idx]
+
+# Only unambiguous stems: "Masse", for example, exists with both spellings.
+SHARP_S = {'gross': 'groß', 'gröss': 'größ', 'trasse': 'traße', 'chliess': 'chließ', 'ausser': 'außer', 'äusser': 'äußer', 'mässig': 'mäßig', 'gemäss': 'gemäß', 'heiss': 'heiß', 'weiss': 'weiß'}
+
+def sharp_s(ents):
+    for e in ents:
+        for i, text in e['str'].items():
+            for swiss, german in SHARP_S.items():
+                text = text.replace(swiss, german).replace(swiss.capitalize(), german.capitalize())
+            e['str'][i] = text
+
 def header_set(msg, key, val):
     return re.sub(r'(?m)^%s:.*$' % key, '%s: %s' % (key, val), msg)
 
@@ -126,6 +145,11 @@ def write_json(locale, hdr, trmap):
 if '--missing' in sys.argv:
     have = {(e['id'], e['ctx']) for e in parse(L + 'mlab-seo-de_CH.po')}
     todo = sorted({e['id'] for e in src if (e['id'], e.get('ctx')) not in have} - set(trans.T) - set(trans.P))
+    for locale, idx in (('de_CH', 0), ('fr_FR', 1), ('it_IT', 2)):
+        ents = parse(L + 'mlab-seo-%s.po' % locale)
+        fill_empty(ents, idx)
+        blank = {e['id'] for e in ents if is_empty(e)} & {e['id'] for e in src}
+        todo += ['%s: %s' % (locale, id_) for id_ in sorted(blank)]
     print('\n'.join(todo) if todo else 'Nothing missing.')
     sys.exit(0)
 DRY = '--dry' in sys.argv
@@ -133,6 +157,7 @@ rev = NOW.strftime('%Y-%m-%d %H:%M+0000')
 for locale, idx in (('de_CH', 0), ('de_CH_informal', 0), ('de_DE', 0), ('de_DE_formal', 0), ('fr_FR', 1), ('it_IT', 2)):
     path = L + 'mlab-seo-%s.po' % locale
     ents = parse(path)
+    fill_empty(ents, idx)
     have = {(e['id'], e['ctx']) for e in ents}
     add = [e for e in build_new(idx) if (e['id'], e['ctx']) not in have]
     head = ents[0]; assert head['id'] == ''
@@ -142,6 +167,7 @@ for locale, idx in (('de_CH', 0), ('de_CH_informal', 0), ('de_DE', 0), ('de_DE_f
     msg = header_set(msg, 'POT-Creation-Date', NOW.strftime('%Y-%m-%dT%H:%M:%S+00:00'))
     head['str'][0] = msg
     allents = ents + add
+    if locale.startswith('de_DE'): sharp_s(allents)
     if DRY: print(locale, len(ents), '+', len(add)); continue
     text = '\n\n'.join(fmt(e) for e in allents) + '\n'
     open(path, 'w', encoding='utf8').write(text)

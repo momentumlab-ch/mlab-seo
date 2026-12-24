@@ -123,7 +123,7 @@ final class Term_Meta {
 		if ( '' === $value ) {
 			delete_term_meta( $term_id, Post_Meta::PREFIX . $field );
 		} else {
-			update_term_meta( $term_id, Post_Meta::PREFIX . $field, $value );
+			update_term_meta( $term_id, Post_Meta::PREFIX . $field, wp_slash( $value ) );
 		}
 	}
 

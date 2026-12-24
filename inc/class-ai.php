@@ -35,6 +35,12 @@ final class AI {
 	/** Site-wide lease serialises quota reservations, including other PHP workers. */
 	const LOCK = 'mlab_seo_ai_request_lock';
 
+	/** Transient prefix with the requests of a user in the current hour. */
+	const USER_COUNT = 'mlab_seo_ai_user_';
+
+	/** Requests per user and hour, so a single account cannot use up the monthly allowance. */
+	const USER_LIMIT = 60;
+
 	/** AEO/GEO cooldown; existing translation batches must remain able to run sequentially. */
 	const COOLDOWN = 'mlab_seo_ai_cooldown';
 
@@ -297,15 +303,10 @@ final class AI {
 		try {
 			wp_cache_delete( self::USAGE, 'options' );
 			wp_cache_delete( 'notoptions', 'options' );
-			if ( 'visibility' === $kind && get_transient( self::COOLDOWN ) ) {
-				return new \WP_Error( 'mlab_seo_ai_busy', __( 'Another AI request just started. Please wait a few seconds.', 'mlab-seo' ), array( 'status' => 429 ) );
-			}
-			$chars = mb_strlen( $system ) + mb_strlen( $user );
-			if ( $chars > 30000 ) {
-				return new \WP_Error( 'mlab_seo_ai_size', __( 'This AI request is too large. Shorten the input and try again.', 'mlab-seo' ), array( 'status' => 400 ) );
-			}
-			if ( self::used() + $chars > self::limit() ) {
-				return new \WP_Error( 'mlab_seo_ai_limit', __( 'The monthly limit for AI writing is reached. An administrator can raise it under Settings › AI writing.', 'mlab-seo' ), array( 'status' => 429 ) );
+			$chars   = mb_strlen( $system ) + mb_strlen( $user );
+			$refusal = self::refusal( $kind, $chars );
+			if ( $refusal ) {
+				return $refusal;
 			}
 			self::count( $chars ); // Reserve before the paid request; failed requests also consume the allowance.
 			if ( 'visibility' === $kind ) {
@@ -477,6 +478,49 @@ final class AI {
 	 */
 	private static function count( $chars ) {
 		update_option( self::USAGE, array( gmdate( 'Y-m' ) => self::used() + $chars ), false );
+	}
+
+	/**
+	 * Why a request must not be sent now: cooldown, size, monthly allowance or hourly limit.
+	 *
+	 * @param string $kind  Kind of request.
+	 * @param int    $chars Characters to send.
+	 * @return \WP_Error|null
+	 */
+	private static function refusal( $kind, $chars ) {
+		if ( 'visibility' === $kind && get_transient( self::COOLDOWN ) ) {
+			return new \WP_Error( 'mlab_seo_ai_busy', __( 'Another AI request just started. Please wait a few seconds.', 'mlab-seo' ), array( 'status' => 429 ) );
+		}
+		if ( $chars > 30000 ) {
+			return new \WP_Error( 'mlab_seo_ai_size', __( 'This AI request is too large. Shorten the input and try again.', 'mlab-seo' ), array( 'status' => 400 ) );
+		}
+		if ( self::used() + $chars > self::limit() ) {
+			return new \WP_Error( 'mlab_seo_ai_limit', __( 'The monthly limit for AI writing is reached. An administrator can raise it under Settings › AI writing.', 'mlab-seo' ), array( 'status' => 429 ) );
+		}
+		if ( ! self::may_ask() ) {
+			return new \WP_Error( 'mlab_seo_ai_user_limit', __( 'You have sent many AI requests in the last hour. Please try again later.', 'mlab-seo' ), array( 'status' => 429 ) );
+		}
+		return null;
+	}
+
+	/**
+	 * Counts a request of the current user and tells whether it is within the hourly limit.
+	 * Administrators set the monthly allowance themselves and are not limited.
+	 *
+	 * @return bool
+	 */
+	private static function may_ask() {
+		if ( current_user_can( Admin::admin_capability() ) ) {
+			return true;
+		}
+		$limit = (int) apply_filters( 'mlab_seo_ai_user_limit', self::USER_LIMIT );
+		$key   = self::USER_COUNT . get_current_user_id() . '_' . gmdate( 'YmdH' );
+		$count = (int) get_transient( $key );
+		if ( $count >= $limit ) {
+			return false;
+		}
+		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
+		return true;
 	}
 
 	/**

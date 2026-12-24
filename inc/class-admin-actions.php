@@ -77,7 +77,7 @@ final class Admin_Actions {
 	public static function segment_keys( $page, $segment ) {
 		$pages = mlab_seo_admin_pages();
 		$keys  = $pages[ $page ]['segments'][ $segment ]['keys'] ?? null;
-		return is_array( $keys ) ? $keys : null;
+		return is_array( $keys ) ? array_values( array_filter( $keys, array( Admin::class, 'may_change' ) ) ) : null;
 	}
 
 	/**
@@ -182,8 +182,11 @@ final class Admin_Actions {
 	public function handle_redirects() {
 		$this->verify( 'mlab_seo_redirects' );
 		if ( License::is_pro() ) {
+			$rows = self::posted_redirects();
+			if ( null === $rows ) {
+				$this->back( 'mlab-seo-redirects', '', 'redirects_cut' );
+			}
 			Settings::save_keys( array( 'auto_redirect' => empty( $_POST['mlab_seo_auto_redirect'] ) ? 0 : 1 ), array( 'auto_redirect' ) );
-			$rows = isset( $_POST['mlab_seo_redirects'] ) && is_array( $_POST['mlab_seo_redirects'] ) ? $_POST['mlab_seo_redirects'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Sanitised and unslashed in Redirects::save().
 			Redirects::save( $rows );
 			$this->handle_404_click();
 		}
@@ -191,6 +194,23 @@ final class Admin_Actions {
 			delete_option( Redirects::LOG );
 		}
 		$this->back( 'mlab-seo-redirects', '', 'saved' );
+	}
+
+	/**
+	 * Redirect rows of the form, slashed. The script sends them as one JSON field, because PHP silently drops
+	 * fields above max_input_vars. Without the script a last field shows whether all rows have arrived.
+	 *
+	 * @return array|null Null when the list is incomplete and must not replace the stored rules.
+	 */
+	private static function posted_redirects() {
+		if ( isset( $_POST['mlab_seo_redirects_json'] ) ) {
+			$rows = json_decode( wp_unslash( $_POST['mlab_seo_redirects_json'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised in Redirects::save().
+			return is_array( $rows ) ? wp_slash( array_filter( $rows, 'is_array' ) ) : null;
+		}
+		if ( ! isset( $_POST['mlab_seo_redirects_end'] ) ) {
+			return null;
+		}
+		return isset( $_POST['mlab_seo_redirects'] ) && is_array( $_POST['mlab_seo_redirects'] ) ? $_POST['mlab_seo_redirects'] : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Sanitised and unslashed in Redirects::save().
 	}
 
 	/**
@@ -337,6 +357,7 @@ final class Admin_Actions {
 			'license_failed'     => array( 'error', License::data()['message'] ? License::data()['message'] : __( 'The licence could not be activated.', 'mlab-seo' ) ),
 			'license_removed'    => array( 'success', __( 'Licence key removed.', 'mlab-seo' ) ),
 			'redirect_added'     => array( 'success', __( 'Redirect added. The address was removed from the 404 list.', 'mlab-seo' ) ),
+			'redirects_cut'      => array( 'error', __( 'Nothing was saved: the server did not receive the complete list of redirects. Your existing redirects are unchanged. Reload the page and try again.', 'mlab-seo' ) ),
 			'no_target'          => array( 'error', __( 'Please enter a target for the redirect.', 'mlab-seo' ) ),
 			'ignored'            => array( 'success', __( 'The address is not logged any more.', 'mlab-seo' ) ),
 			'links_started'      => array( 'success', __( 'The link check runs in the background and takes a few minutes. Reload this page later.', 'mlab-seo' ) ),

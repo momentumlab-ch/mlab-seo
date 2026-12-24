@@ -1,6 +1,6 @@
 #
 msgid ""
-msgstr "Project-Id-Version: MomentumLab SEO 1.18.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2026-12-21T21:24:16+00:00\nPO-Revision-Date: 2026-12-21 21:24+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_CH\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
+msgstr "Project-Id-Version: MomentumLab SEO 1.18.1\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2026-12-23T19:46:35+00:00\nPO-Revision-Date: 2026-12-23 19:46+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_CH\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
 #: mlab-seo.php inc/class-admin.php:92 inc/class-meta-box.php:47
@@ -3733,3 +3733,15 @@ msgstr "Aktualisiere Insights, um diese Prüfung zu nutzen."
 #: parts/admin/search-console-status.php
 msgid "Website selected in Insights:"
 msgstr "In Insights ausgewählte Website:"
+
+#: parts/admin/tab-redirects.php
+msgid "307 temporary"
+msgstr "307 vorübergehend"
+
+#: inc/class-admin-actions.php
+msgid "Nothing was saved: the server did not receive the complete list of redirects. Your existing redirects are unchanged. Reload the page and try again."
+msgstr "Nichts gespeichert: Der Server hat die Liste der Weiterleitungen nicht vollständig erhalten. Deine bestehenden Weiterleitungen sind unverändert. Lade die Seite neu und versuche es erneut."
+
+#: inc/class-ai.php
+msgid "You have sent many AI requests in the last hour. Please try again later."
+msgstr "Du hast in der letzten Stunde viele KI-Anfragen gesendet. Bitte versuche es später erneut."

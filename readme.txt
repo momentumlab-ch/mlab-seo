@@ -4,7 +4,7 @@ Tags: seo, schema, llms.txt, ai, sitemap
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.18.1
+Stable tag: 1.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,10 @@ Developer hooks
 * Define `MLAB_SEO_KEEP_DATA` as `true` to keep all SEO data when the plugin is deleted.
 
 == Changelog ==
+
+= 1.19.0 =
+* Neu: Zusammen mit MomentumLab Monitor meldet das Plugin, wenn die Website oder die Startseite für Suchmaschinen gesperrt ist. Mit Pro auch viele neue 404-Adressen und defekte Links.
+* Übermittelt werden nur Kennung und Anzahl, keine Adressen. Ohne den Monitor wird nichts gesendet.
 
 = 1.18.1 =
 * Sicherheit: Texte passwortgeschützter Seiten erscheinen nicht mehr in Beschreibung und Social-Media-Angaben.

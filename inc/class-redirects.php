@@ -492,7 +492,10 @@ final class Redirects {
 		}
 		$log            = get_option( self::LOG, array() );
 		$log            = is_array( $log ) ? $log : array();
-		$entry          = $log[ $path ] ?? array( 'count' => 0 );
+		$entry          = $log[ $path ] ?? array(
+			'count' => 0,
+			'first' => time(),
+		);
 		$entry['count'] = (int) $entry['count'] + 1;
 		$entry['last']  = time();
 		$ref            = self::referrer();
@@ -720,6 +723,25 @@ final class Redirects {
 		if ( count( $clean ) !== count( $log ) ) {
 			update_option( self::LOG, $clean, false );
 		}
+	}
+
+	/**
+	 * Number of addresses that were not found for the first time within a period and more than once.
+	 * A single visit is often a typo or a bot.
+	 *
+	 * @param int $seconds Length of the period.
+	 * @return int
+	 */
+	public static function count_new( $seconds ) {
+		$since = time() - $seconds;
+		return count(
+			array_filter(
+				self::log(),
+				function ( $entry ) use ( $since ) {
+					return $entry['count'] > 1 && ( $entry['first'] ?? 0 ) > $since;
+				}
+			)
+		);
 	}
 
 	/**

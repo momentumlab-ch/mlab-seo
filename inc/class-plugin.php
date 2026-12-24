@@ -63,6 +63,7 @@ final class Plugin {
 		( new Sitemap() )->hooks();
 		( new Redirects() )->hooks();
 		( new Link_Check() )->hooks();
+		( new Monitor_Signals() )->hooks();
 		( new WooCommerce() )->hooks();
 		( new Content_Filters() )->hooks();
 		( new Admin_Bar() )->hooks();

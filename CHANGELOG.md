@@ -3,6 +3,11 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.19.0] - 2026-12-24
+
+### Added
+- Together with MomentumLab Monitor 0.3.0 the plugin reports when the website or its home page is hidden from search engines, with Pro also new 404 addresses and broken links. Only a code and a count are passed on, no addresses. Without the monitor nothing is sent.
+
 ## [1.18.1] - 2026-12-23
 
 ### Security

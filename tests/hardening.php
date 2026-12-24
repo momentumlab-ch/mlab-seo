@@ -132,6 +132,38 @@ function check_editor_rights() {
 	wp_delete_user( $editor );
 }
 
+/** Signals for the monitor: codes and counts only. */
+function check_monitor_signals( $page ) {
+	$signals = fn () => apply_filters( 'mlab_mon_signals', array( 'other' => 1 ) );
+	$before  = array_map( 'get_option', array( 'pub' => 'blog_public', 'show' => 'show_on_front', 'front' => 'page_on_front' ) );
+	update_option( 'blog_public', 1 );
+	update_option( 'show_on_front', 'page' );
+	update_option( 'page_on_front', $page );
+	delete_option( Redirects::LOG );
+	verify( ! array_intersect_key( $signals(), array( 'seo_site_noindex' => 1, 'seo_home_noindex' => 1, 'seo_new_404' => 1 ) ) && 1 === $signals()['other'], 'healthy website reports nothing and keeps other signals' );
+
+	$calls = did_action( 'mlab_mon_signals_changed' );
+	update_post_meta( $page, '_mlab_seo_noindex', 1 );
+	verify( 1 === $signals()['seo_home_noindex'] && did_action( 'mlab_mon_signals_changed' ) > $calls, 'hidden home page is reported soon' );
+	$calls = did_action( 'mlab_mon_signals_changed' );
+	update_option( 'blog_public', 0 );
+	verify( 1 === $signals()['seo_site_noindex'] && ! isset( $signals()['seo_home_noindex'] ) && did_action( 'mlab_mon_signals_changed' ) === $calls + 1, 'hidden website is reported soon and only once' );
+
+	$new = array( 'count' => 2, 'first' => time() - DAY_IN_SECONDS, 'last' => time() );
+	update_option( Redirects::LOG, array( '/a' => $new, '/b' => $new, '/once' => array( 'count' => 1 ) + $new, '/old' => array( 'first' => time() - MONTH_IN_SECONDS ) + $new, '/legacy' => array( 'count' => 9, 'last' => time() ) ) );
+	verify( 2 === $signals()['seo_new_404'], 'only new addresses that were visited more than once count' );
+	add_filter( 'mlab_seo_is_pro', '__return_false', 99 );
+	verify( ! isset( $signals()['seo_new_404'] ), 'no Pro signals without Pro' );
+	remove_filter( 'mlab_seo_is_pro', '__return_false', 99 );
+
+	delete_post_meta( $page, '_mlab_seo_noindex' );
+	delete_option( Redirects::LOG );
+	update_option( 'blog_public', $before['pub'] );
+	update_option( 'show_on_front', $before['show'] );
+	update_option( 'page_on_front', $before['front'] );
+}
+
+check_monitor_signals( $id );
 check_editor_rights();
 check_redirect_targets();
 check_redirect_form();

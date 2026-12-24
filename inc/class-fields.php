@@ -20,7 +20,7 @@ final class Fields {
 	 * @param string[] $keys Setting keys.
 	 */
 	public static function rows( array $keys ) {
-		foreach ( $keys as $key ) {
+		foreach ( array_filter( $keys, array( Admin::class, 'may_change' ) ) as $key ) {
 			self::row( $key );
 		}
 	}

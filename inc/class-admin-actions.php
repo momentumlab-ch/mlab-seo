@@ -77,7 +77,7 @@ final class Admin_Actions {
 	public static function segment_keys( $page, $segment ) {
 		$pages = mlab_seo_admin_pages();
 		$keys  = $pages[ $page ]['segments'][ $segment ]['keys'] ?? null;
-		return is_array( $keys ) ? $keys : null;
+		return is_array( $keys ) ? array_values( array_filter( $keys, array( Admin::class, 'may_change' ) ) ) : null;
 	}
 
 	/**

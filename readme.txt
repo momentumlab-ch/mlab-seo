@@ -94,6 +94,7 @@ Developer hooks
 = 1.18.1 =
 * Sicherheit: Texte passwortgeschützter Seiten erscheinen nicht mehr in Beschreibung und Social-Media-Angaben.
 * Sicherheit: Weiterleitungen mit Regex lassen sich nicht mehr auf fremde Domains umlenken. Strukturierte Daten sind gegen eingeschleusten Code geschützt.
+* Sicherheit: Nur Administratoren ändern, wer die SEO-Einstellungen nutzen darf, und die Codes zur Website-Bestätigung.
 * Behoben: Lange Weiterleitungslisten werden vollständig gespeichert. Kampagnen-Parameter bleiben bei internen Weiterleitungen erhalten, Endlosschleifen werden verhindert.
 * Behoben: Der Fokus-Keyword-Check erkennt Umlaute in der Adresse (ae, oe, ue).
 * Weiterleitungen und 404-Liste lassen sich auf dem Smartphone bedienen.

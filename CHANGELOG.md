@@ -9,6 +9,7 @@ The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaki
 - The text of password-protected pages no longer appears in the meta description or the social media tags.
 - Redirects with a regular expression: a visitor can no longer change the domain of the target through the address. Rules that take the whole domain from the address, for example `^/go/(.*)` to `https://$1`, no longer redirect.
 - Texts with HTML comments or script tags can no longer break the structured data and the page after it.
+- When editors may use the SEO screens, only administrators can change this access and the verification codes.
 - AI writing: at most 60 requests per user and hour for everyone except administrators (filter `mlab_seo_ai_user_limit`).
 
 ### Fixed

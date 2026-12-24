@@ -86,6 +86,7 @@ function mlab_seo_options_general(): array {
 		),
 		'settings_role'    => array(
 			'type'    => 'select',
+			'admin'   => true,
 			'default' => 'admin',
 			'label'   => __( 'Who may use the SEO screens', 'mlab-seo' ),
 			'help'    => __( 'Editors can then change titles, redirects and settings too. The SEO box in the editor is open to everyone who may edit the page either way.', 'mlab-seo' ),

@@ -172,6 +172,7 @@ function mlab_seo_admin_page_settings(): array {
 				'label' => __( 'Verification', 'mlab-seo' ),
 				'part'  => 'settings-verify',
 				'keys'  => array( 'verify_google', 'verify_bing', 'verify_yandex', 'verify_pinterest' ),
+				'admin' => true, // A foreign code would hand the website over in Search Console.
 			),
 			'languages' => array(
 				'label' => __( 'Languages', 'mlab-seo' ),

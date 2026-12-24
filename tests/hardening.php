@@ -1,11 +1,13 @@
 <?php
 /** Security and data-loss regression checks, run inside integration.php's disposable WordPress installation. */
+use MomentumLab\SEO\Admin;
 use MomentumLab\SEO\Admin_Actions;
 use MomentumLab\SEO\AI;
 use MomentumLab\SEO\Context;
 use MomentumLab\SEO\Crawlers;
 use MomentumLab\SEO\Redirects;
 use MomentumLab\SEO\Schema;
+use MomentumLab\SEO\Settings;
 
 /** Calls a private static method. */
 function call_private( $class, $method, ...$args ) {
@@ -105,6 +107,32 @@ function check_ai_user_limit( $author ) {
 	remove_filter( 'mlab_seo_ai_user_limit', $limit );
 }
 
+/** Saves a segment as the current user and returns the status. */
+function save_segment( $segment, array $values ) {
+	$request = new WP_REST_Request( 'POST', '/mlab-seo/v1/settings' );
+	$request->set_body_params( array( 'page' => 'mlab-seo-settings', 'segment' => $segment, 'values' => $values ) );
+	return rest_do_request( $request )->get_status();
+}
+
+function check_editor_rights() {
+	$admin  = get_current_user_id();
+	$editor = wp_insert_user( array( 'user_login' => 'seo_editor', 'user_pass' => 'testing-only', 'role' => 'editor' ) );
+	Settings::save_keys( array( 'settings_role' => 'editor', 'verify_google' => 'owner-code' ), array( 'settings_role', 'verify_google' ) );
+	wp_set_current_user( $editor );
+	verify( 200 === save_segment( 'general', array( 'settings_role' => 'admin', 'breadcrumb_home' => 'Anfang' ) ), 'editors may still save the general settings' );
+	verify( 'editor' === Settings::get( 'settings_role' ) && 'Anfang' === Settings::get( 'breadcrumb_home' ), 'editors cannot change who has access' );
+	verify( 403 === save_segment( 'verify', array( 'verify_google' => 'foreign-code' ) ) && 'owner-code' === Settings::get( 'verify_google' ), 'editors cannot change verification codes' );
+	ob_start();
+	Admin::part( 'settings-general' );
+	$html = ob_get_clean();
+	verify( ! str_contains( $html, 'settings_role' ) && str_contains( $html, 'breadcrumb_home' ), 'editors do not see the access setting' );
+	wp_set_current_user( $admin );
+	verify( 200 === save_segment( 'general', array( 'settings_role' => 'admin' ) ) && 'admin' === Settings::get( 'settings_role' ), 'administrators can change who has access' );
+	Settings::save_keys( array(), array( 'verify_google', 'breadcrumb_home' ) );
+	wp_delete_user( $editor );
+}
+
+check_editor_rights();
 check_redirect_targets();
 check_redirect_form();
 check_public_output( $id );

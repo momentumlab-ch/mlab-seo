@@ -6,11 +6,11 @@ use MomentumLab\SEO\AI_Model_Switch;
 use MomentumLab\SEO\Plugin;
 use MomentumLab\SEO\Settings;
 
-/** Sends one request with a fixed provider answer and returns the result and the model that was sent. */
+/** Sends one request with a fixed provider answer and returns the result and the body that was sent. */
 function ask_with_answer( $status, array $body ) {
-	$sent = '';
+	$sent = array();
 	$mock = function ( $pre, $args ) use ( $status, $body, &$sent ) {
-		$sent = json_decode( $args['body'], true )['model'];
+		$sent = json_decode( $args['body'], true );
 		return array( 'response' => array( 'code' => $status ), 'body' => wp_json_encode( $body ) );
 	};
 	add_filter( 'pre_http_request', $mock, 20, 2 );
@@ -28,9 +28,10 @@ function check_openai_default() {
 	configure_ai( 'openai' );
 	verify( 'gpt-6-luna' === AI::model(), 'empty model setting uses the current OpenAI default' );
 	$ok = array( 'choices' => array( array( 'finish_reason' => 'stop', 'message' => array( 'content' => '{"a":1}' ) ) ) );
-	verify( array( '{"a":1}', 'gpt-6-luna' ) === ask_with_answer( 200, $ok ), 'the default model is sent to OpenAI' );
+	list( $answer, $sent ) = ask_with_answer( 200, $ok );
+	verify( '{"a":1}' === $answer && 'gpt-6-luna' === $sent['model'], 'the default model is sent to OpenAI' );
 	Settings::save_keys( array( 'ai_model' => 'gpt-5.4-mini' ), array( 'ai_model' ) );
-	verify( 'gpt-5.4-mini' === ask_with_answer( 200, $ok )[1], 'a saved model wins over the default' );
+	verify( 'gpt-5.4-mini' === ask_with_answer( 200, $ok )[1]['model'], 'a saved model wins over the default' );
 }
 
 function check_unknown_model_message() {
@@ -54,12 +55,7 @@ function check_unknown_model_message() {
 function sent_body( $provider, $model ) {
 	configure_ai( $provider );
 	Settings::save_keys( array( 'ai_model' => $model ), array( 'ai_model' ) );
-	$body = array();
-	$mock = function ( $pre, $args ) use ( &$body ) { $body = json_decode( $args['body'], true ); return $pre; };
-	add_filter( 'pre_http_request', $mock, 20, 2 );
-	AI::ask( 'test', 'safe', 'data' );
-	remove_filter( 'pre_http_request', $mock, 20 );
-	return $body;
+	return ask_with_answer( 200, array() )[1];
 }
 
 function check_reasoning_effort() {

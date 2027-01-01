@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="mlab_seo_ai_model" />
 		<?php wp_nonce_field( 'mlab_seo_ai_model', '_wpnonce', false ); ?>
-		<p>
+		<p class="mlab-seo-steps">
 			<button type="submit" class="mlab-seo-btn is-primary" name="decision" value="dismiss"><?php esc_html_e( 'Got it', 'mlab-seo' ); ?></button>
 			<?php if ( AI_Model_Switch::can_restore() ) : ?>
 				<button type="submit" class="mlab-seo-btn" name="decision" value="restore">

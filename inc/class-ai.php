@@ -428,8 +428,8 @@ final class AI {
 				),
 			),
 		);
-		if ( self::MODELS['openai'] === $model ) {
-			$body['reasoning_effort'] = 'low'; // Short answers: little thinking is needed. Models without thinking reject the parameter.
+		if ( 'gpt-6-luna' === $model ) {
+			$body['reasoning_effort'] = 'low'; // Short answers: little thinking is needed. Tested for this model only, gpt-4o-mini rejects the parameter.
 		}
 		return $body;
 	}
@@ -475,7 +475,8 @@ final class AI {
 	 * @return \WP_Error
 	 */
 	private static function http_error( $code, $data = null ) {
-		if ( self::unknown_model( $code, $data ) ) {
+		// The addresses are fixed, so a 404 can only mean the model. The error code of OpenAI counts with any status.
+		if ( 404 === $code || 'model_not_found' === ( $data['error']['code'] ?? '' ) ) {
 			/* translators: %s: model name. */
 			$message = sprintf( __( 'The AI provider does not offer the model “%s” (any more), or your account has no access to it. An administrator can enter another model under Settings › AI writing, or leave the field empty for the default.', 'mlab-seo' ), self::model() );
 			return new \WP_Error( 'mlab_seo_ai_model', $message, array( 'status' => 502 ) );
@@ -490,19 +491,6 @@ final class AI {
 			$message = __( 'The AI provider has a problem right now. Please try again later.', 'mlab-seo' );
 		}
 		return new \WP_Error( 'mlab_seo_ai_http_' . $code, $message, array( 'status' => 502 ) );
-	}
-
-	/**
-	 * Whether the provider does not know the model. The addresses are fixed, so a 404 can only mean the model.
-	 * The error code of OpenAI counts with any status, so a missing model is never reported as a wrong key.
-	 *
-	 * @param int   $code HTTP status.
-	 * @param mixed $data Decoded answer of the provider.
-	 * @return bool
-	 */
-	private static function unknown_model( $code, $data ) {
-		$error = is_array( $data ) && is_array( $data['error'] ?? null ) ? $data['error'] : array();
-		return 404 === $code || 'model_not_found' === ( $error['code'] ?? '' );
 	}
 
 	/**

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class AI_Model_Switch {
 
 	/**
-	 * Option with the time of the replacement. Exists only until an administrator has decided.
+	 * Flag after the replacement. Exists only until an administrator has decided.
 	 */
 	const OPTION = 'mlab_seo_ai_model_replaced';
 
@@ -37,7 +37,7 @@ final class AI_Model_Switch {
 			return;
 		}
 		self::set_model( '' );
-		update_option( self::OPTION, time(), false );
+		update_option( self::OPTION, 1, false );
 	}
 
 	/**
@@ -47,7 +47,7 @@ final class AI_Model_Switch {
 	 * @return bool
 	 */
 	public static function can_restore( $now = null ) {
-		return self::pending() && ( $now ?? time() ) < strtotime( self::SHUTDOWN . ' UTC' );
+		return self::pending() && ( $now ?? time() ) < self::shutdown();
 	}
 
 	/**
@@ -91,7 +91,16 @@ final class AI_Model_Switch {
 	 * @return string
 	 */
 	public static function last_day() {
-		return (string) wp_date( (string) get_option( 'date_format' ), strtotime( self::SHUTDOWN . ' UTC' ) - DAY_IN_SECONDS, new \DateTimeZone( 'UTC' ) );
+		return (string) wp_date( (string) get_option( 'date_format' ), self::shutdown() - DAY_IN_SECONDS, new \DateTimeZone( 'UTC' ) );
+	}
+
+	/**
+	 * Start of the first day without the old model.
+	 *
+	 * @return int
+	 */
+	private static function shutdown() {
+		return (int) strtotime( self::SHUTDOWN . ' UTC' );
 	}
 
 	/**

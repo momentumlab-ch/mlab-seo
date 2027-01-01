@@ -12,7 +12,7 @@ The extension focuses on useful, accessible content, consistent business identit
 
 ## Optional Claude and OpenAI assistance (Pro)
 
-Use the existing provider configuration at **Settings → AI writing**. Claude uses Anthropic's Messages API, OpenAI uses Chat Completions with JSON output. Current defaults and existing custom model settings remain intact. Model availability and API billing depend on the provider account. A consumer subscription is separate from API access.
+Use the existing provider configuration at **Settings → AI writing**. Claude uses Anthropic's Messages API, OpenAI uses Chat Completions with JSON output. The OpenAI default is `gpt-6-luna`; a model saved in the settings wins over the default. Model availability and API billing depend on the provider account. A consumer subscription is separate from API access.
 
 Generation sends only a bounded snapshot of saved title, language, text and existing references. It does not fetch reference pages or independently verify claims. A per-page checkbox makes the data transfer explicit in the editor. The administrator's existing provider consent, key and monthly allowance are also required.
 

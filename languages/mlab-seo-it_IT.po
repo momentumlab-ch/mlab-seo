@@ -1,7 +1,7 @@
 # Copyright (C) 2026 MomentumLab
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
-msgstr "Project-Id-Version: MomentumLab SEO 1.19.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nLast-Translator: Automatically generated\nLanguage-Team: none\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPOT-Creation-Date: 2026-12-24T10:37:07+00:00\nPO-Revision-Date: 2026-12-24 10:37+0000\nX-Generator: WP-CLI 2.12.0\nX-Domain: mlab-seo\nLanguage: it\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: MomentumLab SEO 1.19.1\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nLast-Translator: Automatically generated\nLanguage-Team: none\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPOT-Creation-Date: 2027-01-01T12:18:39+00:00\nPO-Revision-Date: 2027-01-01 12:18+0000\nX-Generator: WP-CLI 2.12.0\nX-Domain: mlab-seo\nLanguage: it\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Plugin Name of the plugin
 #: mlab-seo.php inc/class-admin.php:92 inc/class-meta-box.php:47
@@ -3715,3 +3715,31 @@ msgstr "Nulla è stato salvato: il server non ha ricevuto l’elenco completo de
 #: inc/class-ai.php
 msgid "You have sent many AI requests in the last hour. Please try again later."
 msgstr "Hai inviato molte richieste all’IA nell’ultima ora. Riprova più tardi."
+
+#: inc/class-admin-actions.php
+msgid "%1$s is in use again, until %2$s. Clear the field “Model” before then, otherwise AI writing stops working."
+msgstr "%1$s è di nuovo in uso, al più tardi fino al %2$s. Svuota il campo «Modello» prima di allora, altrimenti la scrittura con IA smette di funzionare."
+
+#: parts/admin/ai-model-switch.php
+msgid "Got it"
+msgstr "Ho capito"
+
+#: inc/class-admin-actions.php
+msgid "Nothing was changed: another model is already saved, or OpenAI no longer offers the previous one."
+msgstr "Nulla è stato modificato: è già salvato un altro modello, oppure OpenAI non offre più quello precedente."
+
+#: parts/admin/ai-model-switch.php
+msgid "OpenAI offers the model %1$s only until %2$s. This website now uses the current default %3$s. You do not have to do anything."
+msgstr "OpenAI offre il modello %1$s solo fino al %2$s. Questo sito web usa ora il modello predefinito attuale, %3$s. Non devi fare nulla."
+
+#: inc/class-ai.php
+msgid "The AI provider does not offer the model “%s” (any more), or your account has no access to it. An administrator can enter another model under Settings › AI writing, or leave the field empty for the default."
+msgstr "Il fornitore di IA non offre (più) il modello «%s», oppure il tuo account non vi ha accesso. Un amministratore può inserire un altro modello in Impostazioni › Scrittura con IA o lasciare vuoto il campo per usare quello predefinito."
+
+#: inc/class-admin-actions.php
+msgid "The current default model stays in use."
+msgstr "Il modello predefinito attuale resta in uso."
+
+#: parts/admin/ai-model-switch.php
+msgid "Use %s again"
+msgstr "Usa di nuovo %s"

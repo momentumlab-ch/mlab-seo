@@ -3,7 +3,7 @@
  * Plugin Name:       MomentumLab SEO
  * Plugin URI:        https://momentumlab.ch/
  * Description:       SEO, AEO and GEO for WordPress: optimise metadata, structured data and answers, with optional Claude and OpenAI assistance.
- * Version:           1.19.0
+ * Version:           1.19.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Author:            MomentumLab
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MLAB_SEO_VERSION', '1.19.0' );
+define( 'MLAB_SEO_VERSION', '1.19.1' );
 define( 'MLAB_SEO_FILE', __FILE__ );
 define( 'MLAB_SEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLAB_SEO_URL', plugin_dir_url( __FILE__ ) );
@@ -55,6 +55,7 @@ require_once MLAB_SEO_DIR . 'inc/class-hreflang.php';
 require_once MLAB_SEO_DIR . 'inc/class-multilingual.php';
 require_once MLAB_SEO_DIR . 'inc/class-content-audit.php';
 require_once MLAB_SEO_DIR . 'inc/class-ai.php';
+require_once MLAB_SEO_DIR . 'inc/class-ai-model-switch.php';
 require_once MLAB_SEO_DIR . 'inc/class-ai-suggestions.php';
 require_once MLAB_SEO_DIR . 'inc/class-link-suggestions.php';
 require_once MLAB_SEO_DIR . 'inc/class-fields.php';

@@ -45,11 +45,12 @@ final class AI {
 	const COOLDOWN = 'mlab_seo_ai_cooldown';
 
 	/**
-	 * Default models. Both are settings, because model names change. Not checked against the provider's current list.
+	 * Default models. Both are settings, because model names change.
+	 * OpenAI: GET /v1/models/{model} reports a shutdown_date, for gpt-4o-mini 2027-01-14 (checked on 2027-01-01).
 	 */
 	const MODELS = array(
 		'claude' => 'claude-haiku-5-5',
-		'openai' => 'gpt-4o-mini',
+		'openai' => 'gpt-6-luna',
 	);
 
 	/**
@@ -398,25 +399,39 @@ final class AI {
 					'Authorization' => 'Bearer ' . self::key(),
 					'content-type'  => 'application/json',
 				),
-				'body'                => wp_json_encode(
-					array(
-						'model'                 => $model,
-						'max_completion_tokens' => 2000,
-						'response_format'       => array( 'type' => 'json_object' ),
-						'messages'              => array(
-							array(
-								'role'    => 'system',
-								'content' => $system,
-							),
-							array(
-								'role'    => 'user',
-								'content' => $user,
-							),
-						),
-					)
+				'body'                => wp_json_encode( self::openai_body( $model, $system, $user ) ),
+			),
+		);
+	}
+
+	/**
+	 * Body of a Chat Completions request.
+	 *
+	 * @param string $model  Model name.
+	 * @param string $system Instructions.
+	 * @param string $user   Data.
+	 * @return array
+	 */
+	private static function openai_body( $model, $system, $user ) {
+		$body = array(
+			'model'                 => $model,
+			'max_completion_tokens' => 2000, // Includes the tokens for thinking.
+			'response_format'       => array( 'type' => 'json_object' ),
+			'messages'              => array(
+				array(
+					'role'    => 'system',
+					'content' => $system,
+				),
+				array(
+					'role'    => 'user',
+					'content' => $user,
 				),
 			),
 		);
+		if ( 'gpt-6-luna' === $model ) {
+			$body['reasoning_effort'] = 'low'; // Short answers: little thinking is needed. Tested for this model only, gpt-4o-mini rejects the parameter.
+		}
+		return $body;
 	}
 
 	/**
@@ -432,7 +447,7 @@ final class AI {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( $code >= 400 || ! is_array( $data ) ) {
-			return self::http_error( $code );
+			return self::http_error( $code, $data );
 		}
 		if ( 'claude' === self::provider() ) {
 			if ( 'max_tokens' === ( $data['stop_reason'] ?? '' ) ) {
@@ -455,10 +470,17 @@ final class AI {
 	/**
 	 * Error for an HTTP status, with a message that says what to do.
 	 *
-	 * @param int $code HTTP status.
+	 * @param int   $code HTTP status.
+	 * @param mixed $data Decoded answer of the provider, never shown to the user.
 	 * @return \WP_Error
 	 */
-	private static function http_error( $code ) {
+	private static function http_error( $code, $data = null ) {
+		// The addresses are fixed, so a 404 can only mean the model. The error code of OpenAI counts with any status.
+		if ( 404 === $code || 'model_not_found' === ( $data['error']['code'] ?? '' ) ) {
+			/* translators: %s: model name. */
+			$message = sprintf( __( 'The AI provider does not offer the model “%s” (any more), or your account has no access to it. An administrator can enter another model under Settings › AI writing, or leave the field empty for the default.', 'mlab-seo' ), self::model() );
+			return new \WP_Error( 'mlab_seo_ai_model', $message, array( 'status' => 502 ) );
+		}
 		if ( 401 === $code || 403 === $code ) {
 			$message = __( 'The AI provider did not accept the key. An administrator should check the key in wp-config.php.', 'mlab-seo' );
 		} elseif ( 429 === $code ) {

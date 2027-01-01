@@ -34,6 +34,17 @@ final class Admin_Actions {
 		add_action( 'admin_post_mlab_seo_bulk', array( $this, 'handle_bulk' ) );
 		add_action( 'admin_post_mlab_seo_setup_done', array( $this, 'handle_setup_done' ) );
 		add_action( 'admin_post_mlab_seo_ai_decide', array( $this, 'handle_ai_decide' ) );
+		add_action( 'admin_post_mlab_seo_ai_model', array( $this, 'handle_ai_model' ) );
+	}
+
+	/** Decision about the replaced OpenAI model: keep the default or use the old model again. */
+	public function handle_ai_model() {
+		$this->verify( 'mlab_seo_ai_model', true );
+		if ( isset( $_POST['decision'] ) && 'restore' === $_POST['decision'] ) {
+			$this->back( 'mlab-seo-settings', 'ai', AI_Model_Switch::restore() ? 'ai_model_restored' : 'ai_model_refused' );
+		}
+		AI_Model_Switch::dismiss();
+		$this->back( 'mlab-seo-settings', 'ai', 'ai_model_kept' );
 	}
 
 	/** Explicit, nonce-protected read using the existing Insights connection. */
@@ -346,6 +357,10 @@ final class Admin_Actions {
 			'console_wait'       => array( 'info', __( 'No new check was started. Review the connection in Insights, or wait a minute if a refresh is already running.', 'mlab-seo' ) ),
 			'console_checked'    => array( 'info', __( 'Check finished. The Google status is shown below.', 'mlab-seo' ) ),
 			'saved'              => array( 'success', __( 'Settings saved.', 'mlab-seo' ) ),
+			'ai_model_kept'      => array( 'success', __( 'The current default model stays in use.', 'mlab-seo' ) ),
+			/* translators: 1: old model, 2: date. */
+			'ai_model_restored'  => array( 'success', sprintf( __( '%1$s is in use again, until %2$s. Clear the field “Model” before then, otherwise AI writing stops working.', 'mlab-seo' ), AI_Model_Switch::OLD, AI_Model_Switch::last_day() ) ),
+			'ai_model_refused'   => array( 'error', __( 'Nothing was changed: another model is already saved, or OpenAI no longer offers the previous one.', 'mlab-seo' ) ),
 			'ai_approved'        => array( 'success', __( 'Approved. The texts are now the SEO title and description.', 'mlab-seo' ) ),
 			'ai_rejected'        => array( 'success', __( 'Rejected. The draft was deleted.', 'mlab-seo' ) ),
 			'ai_gone'            => array( 'error', __( 'This draft does not exist any more. Please reload the list.', 'mlab-seo' ) ),

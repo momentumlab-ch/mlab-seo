@@ -3842,3 +3842,31 @@ msgstr ""
 #: inc/class-ai.php
 msgid "You have sent many AI requests in the last hour. Please try again later."
 msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "%1$s is in use again, until %2$s. Clear the field “Model” before then, otherwise AI writing stops working."
+msgstr ""
+
+#: parts/admin/ai-model-switch.php
+msgid "Got it"
+msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "Nothing was changed: another model is already saved, or OpenAI no longer offers the previous one."
+msgstr ""
+
+#: parts/admin/ai-model-switch.php
+msgid "OpenAI offers the model %1$s only until %2$s. This website now uses the current default %3$s. You do not have to do anything."
+msgstr ""
+
+#: inc/class-ai.php
+msgid "The AI provider does not offer the model “%s” (any more), or your account has no access to it. An administrator can enter another model under Settings › AI writing, or leave the field empty for the default."
+msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "The current default model stays in use."
+msgstr ""
+
+#: parts/admin/ai-model-switch.php
+msgid "Use %s again"
+msgstr ""

@@ -39,6 +39,7 @@ $has_groups = ! empty( $admin_page['groups'] );
 		<?php endforeach; ?>
 	</nav>
 	<?php Admin_Actions::notice(); ?>
+	<?php AI_Model_Switch::notice( $slug, $selected ); ?>
 
 	<?php if ( $has_groups ) : ?>
 		<nav class="mlab-seo-groups" aria-label="<?php esc_attr_e( 'Settings categories', 'mlab-seo' ); ?>">

@@ -93,6 +93,7 @@ final class Plugin {
 		if ( false === get_option( Settings::OPTION ) ) {
 			add_option( Settings::OPTION, Settings::sanitize( array_merge( Settings::defaults(), array( 'org_name' => get_bloginfo( 'name' ) ) ) ) );
 		}
+		self::upgrade( (string) get_option( self::VERSION_OPTION, '0' ) ); // Also after an update while the plugin was inactive.
 		update_option( self::VERSION_OPTION, MLAB_SEO_VERSION, false );
 		set_transient( Admin::SETUP_REDIRECT, 1, 60 );
 	}
@@ -114,11 +115,18 @@ final class Plugin {
 			return;
 		}
 
-		/*
-		 * Future migrations go here, for example:
-		 * if ( version_compare( $installed, '1.1.0', '<' ) ) { ... }
-		 */
-
+		self::upgrade( (string) $installed );
 		update_option( self::VERSION_OPTION, MLAB_SEO_VERSION, false );
+	}
+
+	/**
+	 * Migrations, each for websites that come from an older version.
+	 *
+	 * @param string $installed Version before the update, 0 on a fresh installation.
+	 */
+	private static function upgrade( $installed ) {
+		if ( version_compare( $installed, '1.19.1', '<' ) ) {
+			AI_Model_Switch::run();
+		}
 	}
 }

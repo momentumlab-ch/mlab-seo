@@ -399,25 +399,39 @@ final class AI {
 					'Authorization' => 'Bearer ' . self::key(),
 					'content-type'  => 'application/json',
 				),
-				'body'                => wp_json_encode(
-					array(
-						'model'                 => $model,
-						'max_completion_tokens' => 2000,
-						'response_format'       => array( 'type' => 'json_object' ),
-						'messages'              => array(
-							array(
-								'role'    => 'system',
-								'content' => $system,
-							),
-							array(
-								'role'    => 'user',
-								'content' => $user,
-							),
-						),
-					)
+				'body'                => wp_json_encode( self::openai_body( $model, $system, $user ) ),
+			),
+		);
+	}
+
+	/**
+	 * Body of a Chat Completions request.
+	 *
+	 * @param string $model  Model name.
+	 * @param string $system Instructions.
+	 * @param string $user   Data.
+	 * @return array
+	 */
+	private static function openai_body( $model, $system, $user ) {
+		$body = array(
+			'model'                 => $model,
+			'max_completion_tokens' => 2000, // Includes the tokens for thinking.
+			'response_format'       => array( 'type' => 'json_object' ),
+			'messages'              => array(
+				array(
+					'role'    => 'system',
+					'content' => $system,
+				),
+				array(
+					'role'    => 'user',
+					'content' => $user,
 				),
 			),
 		);
+		if ( self::MODELS['openai'] === $model ) {
+			$body['reasoning_effort'] = 'low'; // Short answers: little thinking is needed. Models without thinking reject the parameter.
+		}
+		return $body;
 	}
 
 	/**

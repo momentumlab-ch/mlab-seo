@@ -3,6 +3,16 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.19.1] - 2027-01-01
+
+### Changed
+- AI writing with OpenAI uses `gpt-6-luna` by default. OpenAI switches `gpt-4o-mini` off on 14 January 2027. Websites without a saved model change automatically.
+- The update replaces a saved `gpt-4o-mini` once with the default. Administrators see a notice and can use the old model again until the shutdown. Other saved models stay as they are.
+- `gpt-6-luna` is asked for little reasoning (`reasoning_effort` low), because reasoning counts towards the output limit of 2000 tokens.
+
+### Fixed
+- A model that the provider does not know has its own message with the model name and the way to the setting. OpenAI answers about a missing model are no longer reported as a wrong key.
+
 ## [1.19.0] - 2026-12-24
 
 ### Added

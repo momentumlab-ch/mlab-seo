@@ -45,11 +45,12 @@ final class AI {
 	const COOLDOWN = 'mlab_seo_ai_cooldown';
 
 	/**
-	 * Default models. Both are settings, because model names change. Not checked against the provider's current list.
+	 * Default models. Both are settings, because model names change.
+	 * OpenAI: GET /v1/models/{model} reports a shutdown_date, for gpt-4o-mini 2027-01-14 (checked on 2027-01-01).
 	 */
 	const MODELS = array(
 		'claude' => 'claude-haiku-5-5',
-		'openai' => 'gpt-4o-mini',
+		'openai' => 'gpt-6-luna',
 	);
 
 	/**
@@ -432,7 +433,7 @@ final class AI {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( $code >= 400 || ! is_array( $data ) ) {
-			return self::http_error( $code );
+			return self::http_error( $code, $data );
 		}
 		if ( 'claude' === self::provider() ) {
 			if ( 'max_tokens' === ( $data['stop_reason'] ?? '' ) ) {
@@ -455,10 +456,16 @@ final class AI {
 	/**
 	 * Error for an HTTP status, with a message that says what to do.
 	 *
-	 * @param int $code HTTP status.
+	 * @param int   $code HTTP status.
+	 * @param mixed $data Decoded answer of the provider, never shown to the user.
 	 * @return \WP_Error
 	 */
-	private static function http_error( $code ) {
+	private static function http_error( $code, $data = null ) {
+		if ( self::unknown_model( $code, $data ) ) {
+			/* translators: %s: model name. */
+			$message = sprintf( __( 'The AI provider does not offer the model “%s” (any more), or your account has no access to it. An administrator can enter another model under Settings › AI writing, or leave the field empty for the default.', 'mlab-seo' ), self::model() );
+			return new \WP_Error( 'mlab_seo_ai_model', $message, array( 'status' => 502 ) );
+		}
 		if ( 401 === $code || 403 === $code ) {
 			$message = __( 'The AI provider did not accept the key. An administrator should check the key in wp-config.php.', 'mlab-seo' );
 		} elseif ( 429 === $code ) {
@@ -469,6 +476,19 @@ final class AI {
 			$message = __( 'The AI provider has a problem right now. Please try again later.', 'mlab-seo' );
 		}
 		return new \WP_Error( 'mlab_seo_ai_http_' . $code, $message, array( 'status' => 502 ) );
+	}
+
+	/**
+	 * Whether the provider does not know the model. The addresses are fixed, so a 404 can only mean the model.
+	 * The error code of OpenAI counts with any status, so a missing model is never reported as a wrong key.
+	 *
+	 * @param int   $code HTTP status.
+	 * @param mixed $data Decoded answer of the provider.
+	 * @return bool
+	 */
+	private static function unknown_model( $code, $data ) {
+		$error = is_array( $data ) && is_array( $data['error'] ?? null ) ? $data['error'] : array();
+		return 404 === $code || 'model_not_found' === ( $error['code'] ?? '' );
 	}
 
 	/**

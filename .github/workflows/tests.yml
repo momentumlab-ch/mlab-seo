@@ -33,6 +33,12 @@ jobs:
           --php=${{ matrix.php }} --wp=${{ matrix.wp }}
           --mount="$GITHUB_WORKSPACE:/wordpress/wp-content/plugins/mlab-seo"
           --blueprint=tests/blueprint.json
+      - name: AI key tests (mocked providers, keys saved in the backend)
+        run: >-
+          "$RUNNER_TEMP/mlab-runner/node_modules/.bin/wp-playground-cli" run-blueprint
+          --php=${{ matrix.php }} --wp=${{ matrix.wp }}
+          --mount="$GITHUB_WORKSPACE:/wordpress/wp-content/plugins/mlab-seo"
+          --blueprint=tests/blueprint-ai-key.json
       - name: Settings and editor regression tests
         env:
           NODE_PATH: ${{ runner.temp }}/mlab-runner/node_modules

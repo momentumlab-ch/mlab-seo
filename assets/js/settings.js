@@ -174,12 +174,14 @@
 
 	/* AI writing: save or remove a key. The key is never read back, only its end is shown. */
 	function keyRequest( provider, key ) {
-		notify( 'saving', __( 'Saving …', 'mlab-seo' ) );
+		notify( 'saving', key ? __( 'Checking the key …', 'mlab-seo' ) : __( 'Saving …', 'mlab-seo' ) );
 		wp.apiFetch( { path: '/mlab-seo/v1/ai/key', method: 'POST', data: { provider: provider, key: key } } ).then( function ( r ) {
-			notify( 'ok', r.saved ? __( 'Key saved', 'mlab-seo' ) : __( 'Key removed', 'mlab-seo' ) );
+			var unchecked = r.saved && ! r.checked;
+			var saved = unchecked ? __( 'Key saved, but it could not be checked. Try AI writing on a page.', 'mlab-seo' ) : __( 'Key checked and saved', 'mlab-seo' );
+			notify( 'ok', r.saved ? saved : __( 'Key removed', 'mlab-seo' ) );
 			window.setTimeout( function () {
 				window.location.reload();
-			}, 1200 );
+			}, unchecked ? 5000 : 1200 );
 		} ).catch( failed );
 	}
 	$wrap.on( 'click', '[data-ai-key-save]', function () {

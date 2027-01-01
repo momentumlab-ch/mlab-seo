@@ -132,8 +132,59 @@ final class AI {
 		if ( ! function_exists( 'sodium_crypto_secretbox' ) ) {
 			return new \WP_Error( 'mlab_seo_ai_sodium', __( 'This server cannot encrypt the key. Ask your host to enable the sodium extension, or define the key in wp-config.php.', 'mlab-seo' ), array( 'status' => 501 ) );
 		}
+		$state = self::check_key( $provider, $key );
+		if ( 'refused' === $state ) {
+			/* translators: %s: name of the provider. */
+			return new \WP_Error( 'mlab_seo_ai_key_refused', sprintf( __( '%s does not accept this key. Create an API key in your account there, copy it completely and paste it here.', 'mlab-seo' ), self::providers()[ $provider ]['label'] ), array( 'status' => 422 ) );
+		}
 		self::save_keys( array_merge( self::stored(), array( $provider => self::encrypt( $key ) ) ) );
-		return array( 'saved' => true );
+		return array(
+			'saved'   => true,
+			'checked' => 'accepted' === $state,
+		);
+	}
+
+	/**
+	 * Asks the provider for its model list, which is free of charge, to find out whether it knows the key.
+	 *
+	 * @param string $provider Provider key.
+	 * @param string $key      Key as entered.
+	 * @return string accepted, refused or unknown (network, provider problem, key with restricted permissions).
+	 */
+	private static function check_key( $provider, $key ) {
+		$response = wp_remote_get(
+			'claude' === $provider ? 'https://api.anthropic.com/v1/models' : 'https://api.openai.com/v1/models',
+			array(
+				'timeout'     => 15,
+				'redirection' => 0,
+				'headers'     => self::auth_headers( $provider, $key ),
+			)
+		);
+		$code     = (int) wp_remote_retrieve_response_code( $response );
+		if ( 200 === $code ) {
+			return 'accepted';
+		}
+		$data  = json_decode( wp_remote_retrieve_body( $response ), true );
+		$error = is_array( $data['error'] ?? null ) ? $data['error'] : array();
+		$wrong = 'claude' === $provider ? 'authentication_error' === ( $error['type'] ?? '' ) : 'invalid_api_key' === ( $error['code'] ?? '' );
+		return 401 === $code && $wrong ? 'refused' : 'unknown';
+	}
+
+	/**
+	 * Headers that identify the account at the provider.
+	 *
+	 * @param string $provider Provider key.
+	 * @param string $key      Key.
+	 * @return array<string,string>
+	 */
+	private static function auth_headers( $provider, $key ) {
+		if ( 'claude' === $provider ) {
+			return array(
+				'x-api-key'         => $key,
+				'anthropic-version' => '2023-06-01',
+			);
+		}
+		return array( 'Authorization' => 'Bearer ' . $key );
 	}
 
 	/**
@@ -380,11 +431,7 @@ final class AI {
 					'timeout'             => 45,
 					'redirection'         => 0,
 					'limit_response_size' => 65536,
-					'headers'             => array(
-						'x-api-key'         => self::key(),
-						'anthropic-version' => '2023-06-01',
-						'content-type'      => 'application/json',
-					),
+					'headers'             => self::auth_headers( 'claude', self::key() ) + array( 'content-type' => 'application/json' ),
 					'body'                => wp_json_encode( $body ),
 				),
 			);
@@ -395,10 +442,7 @@ final class AI {
 				'timeout'             => 45,
 				'redirection'         => 0,
 				'limit_response_size' => 65536,
-				'headers'             => array(
-					'Authorization' => 'Bearer ' . self::key(),
-					'content-type'  => 'application/json',
-				),
+				'headers'             => self::auth_headers( 'openai', self::key() ) + array( 'content-type' => 'application/json' ),
 				'body'                => wp_json_encode( self::openai_body( $model, $system, $user ) ),
 			),
 		);
@@ -481,8 +525,11 @@ final class AI {
 			$message = sprintf( __( 'The AI provider does not offer the model “%s” (any more), or your account has no access to it. An administrator can enter another model under Settings › AI writing, or leave the field empty for the default.', 'mlab-seo' ), self::model() );
 			return new \WP_Error( 'mlab_seo_ai_model', $message, array( 'status' => 502 ) );
 		}
-		if ( 401 === $code || 403 === $code ) {
-			$message = __( 'The AI provider did not accept the key. An administrator should check the key in wp-config.php.', 'mlab-seo' );
+		if ( 401 === $code ) {
+			$message = self::refused_message();
+		} elseif ( 403 === $code ) {
+			/* translators: %s: name of the provider. */
+			$message = sprintf( __( '%s knows the key, but it has no permission for this request. An administrator should check the permissions of the key in the account there.', 'mlab-seo' ), self::providers()[ self::provider() ]['label'] );
 		} elseif ( 429 === $code ) {
 			$message = __( 'The AI provider asks to slow down. Please try again in a minute.', 'mlab-seo' );
 		} elseif ( 404 === $code || 400 === $code ) {
@@ -491,6 +538,21 @@ final class AI {
 			$message = __( 'The AI provider has a problem right now. Please try again later.', 'mlab-seo' );
 		}
 		return new \WP_Error( 'mlab_seo_ai_http_' . $code, $message, array( 'status' => 502 ) );
+	}
+
+	/**
+	 * Message for a key the provider does not accept: it leads to the place where the key is stored.
+	 *
+	 * @return string
+	 */
+	private static function refused_message() {
+		$provider = self::providers()[ self::provider() ];
+		if ( 'constant' === self::key_source( self::provider() ) ) {
+			/* translators: 1: name of the provider, 2: name of the constant. */
+			return sprintf( __( '%1$s does not accept the key. An administrator should check the key %2$s in wp-config.php.', 'mlab-seo' ), $provider['label'], $provider['constant'] );
+		}
+		/* translators: %s: name of the provider. */
+		return sprintf( __( '%s does not accept the saved key. An administrator can save a new key under Settings › AI writing.', 'mlab-seo' ), $provider['label'] );
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: seo, schema, llms.txt, ai, sitemap
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.19.2
+Stable tag: 1.19.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,10 @@ Developer hooks
 * Define `MLAB_SEO_KEEP_DATA` as `true` to keep all SEO data when the plugin is deleted.
 
 == Changelog ==
+
+= 1.19.3 =
+* Der API-Schlüssel für die KI-Schreibhilfe wird beim Speichern direkt beim Anbieter geprüft. Ein falscher Schlüssel wird nicht gespeichert, der bisherige bleibt.
+* Behoben: Lehnt der Anbieter den Schlüssel ab, nennt die Meldung den Anbieter und führt an den richtigen Ort, in die Einstellungen oder in die wp-config.php.
 
 = 1.19.2 =
 * Neue Versionen der MomentumLab-Plugins erscheinen jetzt nach wenigen Minuten in der Update-Liste von WordPress (Lizenz-Bibliothek 1.2.0).

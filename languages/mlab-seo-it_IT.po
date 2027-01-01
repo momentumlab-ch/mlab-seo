@@ -1,7 +1,7 @@
 # Copyright (C) 2026 MomentumLab
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
-msgstr "Project-Id-Version: MomentumLab SEO 1.19.2\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nLast-Translator: Automatically generated\nLanguage-Team: none\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPOT-Creation-Date: 2027-01-01T12:18:39+00:00\nPO-Revision-Date: 2027-01-01 12:18+0000\nX-Generator: WP-CLI 2.12.0\nX-Domain: mlab-seo\nLanguage: it\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: MomentumLab SEO 1.19.3\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nLast-Translator: Automatically generated\nLanguage-Team: none\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPOT-Creation-Date: 2027-01-01T22:31:37+00:00\nPO-Revision-Date: 2027-01-01 22:31+0000\nX-Generator: WP-CLI 2.12.0\nX-Domain: mlab-seo\nLanguage: it\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Plugin Name of the plugin
 #: mlab-seo.php inc/class-admin.php:92 inc/class-meta-box.php:47
@@ -3743,3 +3743,31 @@ msgstr "Il modello predefinito attuale resta in uso."
 #: parts/admin/ai-model-switch.php
 msgid "Use %s again"
 msgstr "Usa di nuovo %s"
+
+#: inc/class-ai.php
+msgid "%1$s does not accept the key. An administrator should check the key %2$s in wp-config.php."
+msgstr "%1$s non accetta la chiave. Un amministratore dovrebbe verificare la chiave %2$s in wp-config.php."
+
+#: inc/class-ai.php
+msgid "%s does not accept the saved key. An administrator can save a new key under Settings › AI writing."
+msgstr "%s non accetta la chiave salvata. Un amministratore può salvare una nuova chiave in Impostazioni › Scrittura con IA."
+
+#: inc/class-ai.php
+msgid "%s does not accept this key. Create an API key in your account there, copy it completely and paste it here."
+msgstr "%s non accetta questa chiave. Crea una chiave API nel tuo account presso il fornitore, copiala per intero e incollala qui."
+
+#: inc/class-ai.php
+msgid "%s knows the key, but it has no permission for this request. An administrator should check the permissions of the key in the account there."
+msgstr "%s riconosce la chiave, ma questa non ha l’autorizzazione per la richiesta. Un amministratore dovrebbe verificare le autorizzazioni della chiave nell’account del fornitore."
+
+#: assets/js/settings.js
+msgid "Checking the key …"
+msgstr "Verifica della chiave …"
+
+#: assets/js/settings.js
+msgid "Key checked and saved"
+msgstr "Chiave verificata e salvata"
+
+#: assets/js/settings.js
+msgid "Key saved, but it could not be checked. Try AI writing on a page."
+msgstr "Chiave salvata, ma non è stato possibile verificarla. Prova la scrittura con IA su una pagina."

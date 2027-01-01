@@ -3,6 +3,14 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.19.3] - 2027-01-01
+
+### Changed
+- The key for AI writing is checked at the provider when it is saved, with a free request for the model list. A refused key is not saved and the previous key stays. If the check gives no clear answer, the key is saved and the message says that it is unchecked.
+
+### Fixed
+- The message for a refused key names the provider and leads to the place where the key is stored: the settings or the constant in `wp-config.php`. Missing permissions of a key have their own message.
+
 ## [1.19.2] - 2027-01-01
 
 ### Changed

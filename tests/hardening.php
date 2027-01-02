@@ -12,7 +12,9 @@ use MomentumLab\SEO\Settings;
 /** Calls a private static method. */
 function call_private( $class, $method, ...$args ) {
 	$reflection = new ReflectionMethod( $class, $method );
-	$reflection->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$reflection->setAccessible( true );
+	}
 	return $reflection->invoke( null, ...$args );
 }
 

@@ -198,7 +198,7 @@ final class Redirects {
 	 * @param string $url URL or path.
 	 * @return string
 	 */
-	private static function site_path( $url ) {
+	public static function site_path( $url ) {
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$base = rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
 		if ( '' !== $base && str_starts_with( $path, $base ) ) {

@@ -4,7 +4,7 @@ Tags: seo, schema, llms.txt, ai, sitemap
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.22.0
+Stable tag: 1.22.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,9 @@ Developer hooks
 * Define `MLAB_SEO_KEEP_DATA` as `true` to keep all SEO data when the plugin is deleted.
 
 == Changelog ==
+
+= 1.22.1 =
+* Behoben: Adressen, die Bots aus der robots.txt ablesen, stehen in der 404-Liste nicht mehr als «Defekter Link auf /robots.txt», sondern bei den technischen Adressen. Das gilt auch für alle Pfade, die in der robots.txt gesperrt sind, ausser ein echter Link führt dorthin.
 
 = 1.22.0 =
 * Neu: Adressen, die nur einmal aufgerufen wurden, stehen in der 404-Liste eingeklappt unter «Einmalige Aufrufe, meist Bots». Oben bleiben sie, wenn ein Link dorthin führt oder es eine Seite mit gleichem Namen gibt. Beim zweiten Aufruf rücken sie von selbst nach oben.

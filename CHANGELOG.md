@@ -3,6 +3,11 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.22.1] - 2027-01-02
+
+### Fixed
+- Addresses that bots read in robots.txt no longer show up as "broken link on /robots.txt". They count as technical requests, and so does every path that robots.txt closes for all crawlers, unless a real link leads there.
+
 ## [1.22.0] - 2027-01-02
 
 ### Added

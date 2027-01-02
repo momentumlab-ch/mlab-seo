@@ -77,5 +77,21 @@ for ( $i = 1; $i <= 150; $i++ ) { $flood[ "/geraten-$i" ] = $hit( 1, 1000 + $i )
 $flood = Missing_Pages::trim( $flood );
 verify( isset( $flood['/alte-seite'] ) && Redirects::LOG_SIZE + 1 === count( $flood ), 'guessed addresses do not push missing pages out of the log' );
 wp_delete_post( $page, true );
+
+// robots.txt is public: bots read the blocked paths there and ask for them.
+$reads = 0;
+$rules = function () use ( &$reads ) { ++$reads; return "User-agent: *\nDisallow: /\nDisallow: /*?s=\n\nUser-agent: GPTBot\nDisallow: /nur-ki/\n\nUser-agent: Bingbot\nUser-agent: *\ndisallow: " . rtrim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' ) . "/geheim/ # Kunden\n"; };
+remove_all_filters( 'robots_txt' );
+add_filter( 'robots_txt', $rules, 99 );
+update_option( Redirects::LOG, array( '/showcase' => $hit( 3, time(), '/robots.txt' ), '/geheim' => $hit( 4, time() ), '/geheim/a' => $hit( 2, time() ), '/geheim/b' => $hit( 1, time(), '/news' ), '/geheimnis' => $hit( 2, time() ), '/nur-ki' => $hit( 2, time() ) ) );
+verify( '' === Missing_Pages::origin( '/showcase', '/robots.txt' ), 'robots.txt holds no links, so it is no broken link' );
+verify( array( '/geheim', '/showcase', '/geheim/a' ) === array_keys( Missing_Pages::technical() ), 'paths from robots.txt are technical' );
+verify( array( '/geheimnis', '/nur-ki', '/geheim/b' ) === array_keys( Missing_Pages::pages() ), 'a linked address, a similar name and rules for one bot stay in the list' );
+$reads = 0;
+Missing_Pages::pages();
+verify( 1 === $reads, 'robots.txt is read once for the whole list' );
+Missing_Pages::keep( '/showcase' );
+verify( isset( Missing_Pages::pages()['/showcase'] ), 'an address from robots.txt can be moved to the list' );
+remove_filter( 'robots_txt', $rules, 99 );
 foreach ( array( Redirects::LOG, Redirects::IGNORE, Missing_Pages::REAL ) as $option ) { delete_option( $option ); }
 Redirects::flush_suggestions();

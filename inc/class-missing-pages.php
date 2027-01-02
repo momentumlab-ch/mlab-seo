@@ -37,6 +37,18 @@ final class Missing_Pages {
 	);
 
 	/**
+	 * Origin of bots that read an address in robots.txt.
+	 */
+	private const ROBOTS = '/robots.txt';
+
+	/**
+	 * Paths that robots.txt closes for all crawlers, read once for each sorting.
+	 *
+	 * @var list<string>
+	 */
+	private static $blocked = array();
+
+	/**
 	 * Whether nobody has to look at a missing address.
 	 *
 	 * @param string $path Normalised path.
@@ -125,7 +137,8 @@ final class Missing_Pages {
 	}
 
 	/**
-	 * Where a visitor came from, or nothing when the request only names its own address, as many bots do.
+	 * Where a visitor came from, or nothing when the request only names its own address, as many bots do. robots.txt
+	 * holds no links: bots read paths there and name it as their origin.
 	 *
 	 * @param string $path Missing path.
 	 * @param string $ref  Recorded origin: a path of this website or another host.
@@ -133,7 +146,7 @@ final class Missing_Pages {
 	 */
 	public static function origin( $path, $ref ) {
 		$ref = explode( ', ', $ref )[0];
-		return $ref === $path || self::is_own_host( $ref ) ? '' : $ref;
+		return in_array( $ref, array( $path, self::ROBOTS ), true ) || self::is_own_host( $ref ) ? '' : $ref;
 	}
 
 	/**
@@ -187,6 +200,81 @@ final class Missing_Pages {
 	}
 
 	/**
+	 * List an entry belongs to by what is recorded.
+	 *
+	 * @param string $path  Path.
+	 * @param array  $entry Log entry.
+	 * @return string pages, single or technical.
+	 */
+	private static function kind( $path, array $entry ) {
+		$ref = (string) ( $entry['ref'] ?? '' );
+		if ( self::is_technical( $path ) || str_starts_with( $ref . ',', self::ROBOTS . ',' ) ) {
+			return 'technical';
+		}
+		if ( '' !== self::origin( $path, $ref ) ) {
+			return 'pages';
+		}
+		if ( self::is_blocked( $path ) ) {
+			return 'technical';
+		}
+		return (int) ( $entry['count'] ?? 0 ) < 2 ? 'single' : 'pages';
+	}
+
+	/**
+	 * Whether robots.txt asks all crawlers to stay away from a path.
+	 *
+	 * @param string $path Path.
+	 * @return bool
+	 */
+	private static function is_blocked( $path ) {
+		foreach ( self::$blocked as $blocked ) {
+			if ( str_starts_with( $path . '/', $blocked . '/' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Closed paths in the text of a robots.txt. Rules for the whole website and patterns say nothing about one address
+	 * and are left out.
+	 *
+	 * @param string $robots Text of robots.txt.
+	 * @return list<string>
+	 */
+	private static function parse( $robots ) {
+		$paths = array();
+		$all   = false;
+		$rules = false;
+		foreach ( (array) preg_split( '/\R/', $robots ) as $line ) {
+			if ( ! preg_match( '/^\s*(user-agent|(?:dis)?allow)\s*:\s*([^\s#]*)/i', $line, $rule ) ) {
+				continue;
+			}
+			if ( 'user-agent' === strtolower( $rule[1] ) ) {
+				$all   = '*' === $rule[2] || ( $all && ! $rules ); // Several names in a row share their rules.
+				$rules = false;
+				continue;
+			}
+			$rules = true;
+			if ( $all && 'disallow' === strtolower( $rule[1] ) && ! preg_match( '/[*$]/', $rule[2] ) ) {
+				$paths[] = Redirects::site_path( $rule[2] );
+			}
+		}
+		return array_values( array_diff( array_unique( $paths ), array( '/' ) ) );
+	}
+
+	/**
+	 * Text of robots.txt: the file on the server, or what WordPress and plugins put together.
+	 *
+	 * @return string
+	 */
+	private static function robots() {
+		$file = ABSPATH . 'robots.txt';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Local file, filter of WordPress.
+		return (string) ( is_readable( $file ) ? file_get_contents( $file ) : apply_filters( 'robots_txt', '', (bool) get_option( 'blog_public' ) ) );
+	}
+
+	/**
 	 * Splits a log by what is recorded, without a query. The order stays.
 	 *
 	 * @param array $log 404 log.
@@ -199,10 +287,11 @@ final class Missing_Pages {
 			'technical' => array(),
 		);
 		$kept  = self::kept();
+
+		self::$blocked = self::parse( self::robots() );
 		foreach ( $log as $path => $entry ) {
 			$path = (string) $path;
-			$once = (int) ( $entry['count'] ?? 0 ) < 2 && '' === self::origin( $path, (string) ( $entry['ref'] ?? '' ) ) && ! in_array( $path, $kept, true );
-			$kind = self::is_technical( $path ) ? 'technical' : ( $once ? 'single' : 'pages' );
+			$kind = in_array( $path, $kept, true ) ? 'pages' : self::kind( $path, $entry );
 
 			$lists[ $kind ][ $path ] = $entry;
 		}

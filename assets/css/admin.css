@@ -216,6 +216,11 @@
 .mlab-seo-redirects { margin: 8px 0; }
 .mlab-seo-app .mlab-seo-redirects tr.mlab-seo-off-page { display: none; }
 .mlab-seo-pager { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 16px; }
+.mlab-seo-app .mlab-seo-404 .mlab-seo-404__pick { width: 24px; }
+.mlab-seo-404__bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.mlab-seo-404-all[hidden] { display: none; }
+.mlab-seo-technical { margin: 16px 0; }
+.mlab-seo-technical summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
 .mlab-seo-pager [aria-current] { border-color: currentcolor; font-weight: 600; }
 .mlab-seo-redirects fieldset[disabled] { opacity: .55; }
 .mlab-seo-plans {

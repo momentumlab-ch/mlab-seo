@@ -127,6 +127,16 @@ function script(w, file) { w.eval(fs.readFileSync(path.join(root,'assets/js',fil
  pagedForm.dispatchEvent(new pw.Event('submit',{bubbles:true,cancelable:true}));
  check(JSON.parse(new pw.FormData(pagedForm).get('mlab_seo_redirects_json')).length===45,'saving sends the redirects of all pages');
  paged.dom.window.close();
+ const list=windowFor('<div class="mlab-seo-app"><form action="#"><table class="mlab-seo-404"><tbody><tr><td><input type="checkbox" name="mlab_seo_404_pick[]" value="/a"></td></tr><tr><td><input type="checkbox" name="mlab_seo_404_pick[]" value="/b"></td></tr></tbody></table><label class="mlab-seo-404-all" hidden><input type="checkbox"></label></form></div>');
+ const lw=list.w;
+ lw.eval(fs.readFileSync(require.resolve('jquery'),'utf8'));
+ lw.mlabSeoSettings={segments:[]};
+ script(lw,'settings.js');
+ const all=lw.document.querySelector('.mlab-seo-404-all');
+ check(!all.hidden,'selecting all is offered only with the script');
+ all.querySelector('input').click();
+ check(new lw.FormData(lw.document.querySelector('form')).getAll('mlab_seo_404_pick[]').join()==='/a,/b','one click selects all addresses of the page');
+ list.dom.window.close();
  const inUrl=(focus,slug)=>tw.mlabSeoAnalysis.analyze({focus,slug,title:'',desc:'',content:'<p>x</p>'}).list.some(item=>item.msg==='The focus keyword is in the URL.');
  check(inUrl('küche zürich','kueche-zuerich') && inUrl('küche','kuche') && inUrl('grösse','groesse') && inUrl('straße','strasse') && inUrl('кухня','%D0%BA%D1%83%D1%85%D0%BD%D1%8F'),'keyword is found in German and non-Latin addresses');
  check(!inUrl('küche','badezimmer') && !inUrl('küche','100%'),'missing keyword and malformed address are handled');

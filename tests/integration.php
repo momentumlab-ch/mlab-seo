@@ -173,6 +173,7 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 require __DIR__ . '/hardening.php';
 require __DIR__ . '/openai-model.php';
 require __DIR__ . '/language-redirects.php';
+require __DIR__ . '/missing-pages.php';
 wp_delete_post( $id, true );
 wp_delete_user( $subscriber );
 echo "PASS: {$checks} integration assertions\n";

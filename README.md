@@ -6,7 +6,7 @@ SEO, AEO und GEO für WordPress: Metadaten, strukturierte Daten und hilfreiche A
 
 | | |
 |---|---|
-| Aktuelle Version | 1.19.3 |
+| Aktuelle Version | 1.20.0 |
 | WordPress | ab 6.5, getestet bis 7.2 |
 | PHP | ab 8.0 |
 | Lizenz | GPL-2.0-or-later |

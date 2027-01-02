@@ -3,6 +3,15 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.20.0] - 2027-01-02
+
+### Added
+- Warning on the redirects screen and in the dashboard when a redirect, also a regex or a 410, hides the home page of an active language, for example `/fr`. With MomentumLab Multilingual it appears only once the home page is published in that language.
+- Pages with 20 entries each for the redirects and for the list of pages not found. The 404 list showed only the first 30 of up to 100 addresses. Saving keeps the redirects of all pages.
+
+### Changed
+- Suggested targets of the 404 list stay cached for the whole list, not only for the addresses shown.
+
 ## [1.19.3] - 2027-01-01
 
 ### Changed

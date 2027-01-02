@@ -226,7 +226,11 @@ final class Dashboard {
 		if ( ! License::is_pro() ) {
 			return array();
 		}
-		$items  = self::event_checks();
+		$items = self::event_checks();
+		foreach ( Redirects::hidden_homes() as $hidden ) {
+			/* translators: 1: old address of the redirect, 2: language */
+			$items[] = self::item( 'bad', sprintf( __( 'The redirect %1$s hides the home page in %2$s.', 'mlab-seo' ), $hidden['from'], $hidden['language'] ), Admin::url( 'mlab-seo-redirects', 'redirects' ), __( 'Check', 'mlab-seo' ) );
+		}
 		$broken = count( Link_Check::broken() );
 		if ( $broken ) {
 			/* translators: %d: number of links. */

@@ -4,7 +4,7 @@ Tags: seo, schema, llms.txt, ai, sitemap
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.19.3
+Stable tag: 1.20.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,10 @@ Developer hooks
 * Define `MLAB_SEO_KEEP_DATA` as `true` to keep all SEO data when the plugin is deleted.
 
 == Changelog ==
+
+= 1.20.0 =
+* Neu: Warnung, wenn eine Weiterleitung die Startseite einer aktiven Sprache verdeckt, zum Beispiel /fr. Sie steht bei den Weiterleitungen und im Dashboard.
+* Neu: Die Weiterleitungen und die Liste «Nicht gefundene Seiten (404)» haben Seiten zum Blättern, mit je 20 Einträgen. Bisher zeigte die 404-Liste nur die ersten 30.
 
 = 1.19.3 =
 * Der API-Schlüssel für die KI-Schreibhilfe wird beim Speichern direkt beim Anbieter geprüft. Ein falscher Schlüssel wird nicht gespeichert, der bisherige bleibt.

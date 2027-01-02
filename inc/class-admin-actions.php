@@ -204,7 +204,17 @@ final class Admin_Actions {
 		if ( ! empty( $_POST['mlab_seo_clear_log'] ) ) {
 			delete_option( Redirects::LOG );
 		}
-		$this->back( 'mlab-seo-redirects', '', 'saved' );
+		$this->back( 'mlab-seo-redirects', '', 'saved', self::log_page() );
+	}
+
+	/**
+	 * The page of the 404 list the form was sent from, as query argument.
+	 *
+	 * @return array<string,int>
+	 */
+	private static function log_page() {
+		$page = isset( $_POST['mlab_seo_log_page'] ) ? absint( $_POST['mlab_seo_log_page'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in handle_redirects().
+		return $page > 1 ? array( 'log_page' => $page ) : array();
 	}
 
 	/**
@@ -233,12 +243,12 @@ final class Admin_Actions {
 		if ( '' !== $fix ) {
 			$targets = isset( $_POST['mlab_seo_404_target'] ) && is_array( $_POST['mlab_seo_404_target'] ) ? wp_unslash( $_POST['mlab_seo_404_target'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised in Redirects::fix().
 			$target  = (string) ( $targets[ md5( $fix ) ] ?? '' );
-			$this->back( 'mlab-seo-redirects', '', Redirects::fix( $fix, $target ) ? 'redirect_added' : 'no_target' );
+			$this->back( 'mlab-seo-redirects', '', Redirects::fix( $fix, $target ) ? 'redirect_added' : 'no_target', self::log_page() );
 		}
 		$ignore = isset( $_POST['mlab_seo_404_ignore'] ) ? sanitize_text_field( wp_unslash( $_POST['mlab_seo_404_ignore'] ) ) : '';
 		if ( '' !== $ignore ) {
 			Redirects::ignore( $ignore );
-			$this->back( 'mlab-seo-redirects', '', 'ignored' );
+			$this->back( 'mlab-seo-redirects', '', 'ignored', self::log_page() );
 		}
 	}
 

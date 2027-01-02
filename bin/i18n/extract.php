@@ -5,7 +5,7 @@ $fn = ['__'=>[0,null],'_e'=>[0,null],'esc_html__'=>[0,null],'esc_html_e'=>[0,nul
 $out = [];
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
 foreach ($it as $f) {
-  $p = $f->getPathname(); $rel = substr($p, strlen($root)+1);
+  $p = $f->getPathname(); $rel = str_replace(DIRECTORY_SEPARATOR, "/", substr($p, strlen($root)+1));
   if (preg_match('#^(lib|languages|bin|docs|assets/img)/#', $rel)) continue;
   if (substr($p,-4)==='.php') {
     $t = token_get_all(file_get_contents($p)); $n=count($t);

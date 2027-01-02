@@ -30,6 +30,11 @@ final class Redirects {
 	const LOG_SIZE = 100;
 
 	/**
+	 * Entries per page in the lists of redirects and missing pages.
+	 */
+	const PER_PAGE = 20;
+
+	/**
 	 * Option with 404 paths that are not logged any more.
 	 */
 	const IGNORE = 'mlab_seo_404_ignore';
@@ -373,6 +378,44 @@ final class Redirects {
 	}
 
 	/**
+	 * Redirects that keep visitors away from the home page of an active language, for example /fr.
+	 *
+	 * @return array<int,array{from:string,language:string}>
+	 */
+	public static function hidden_homes() {
+		$found = array();
+		$rules = License::is_pro() ? self::rules() : array();
+		foreach ( $rules ? Multilingual::languages() : array() as $code => $name ) {
+			$path = Multilingual::home_exists( (string) $code ) ? self::site_path( Multilingual::home_url( (string) $code ) ) : '/';
+			$rule = '/' === $path ? null : self::first_match( $rules, $path );
+			if ( $rule ) {
+				$found[] = array(
+					'from'     => $rule['from'],
+					'language' => $name,
+				);
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * The rule that decides about an address, with its target, or null.
+	 *
+	 * @param array  $rules Rules.
+	 * @param string $path  Normalised path.
+	 * @return array|null
+	 */
+	private static function first_match( array $rules, $path ) {
+		foreach ( $rules as $rule ) {
+			$target = self::match( $rule, $path );
+			if ( null !== $target && ( 410 === (int) $rule['code'] || ! self::is_loop( $target, $path ) ) ) {
+				return array( 'target' => $target ) + $rule;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Redirects when a rule matches the request.
 	 */
 	public function maybe_redirect() {
@@ -384,13 +427,10 @@ final class Redirects {
 		if ( strlen( $path ) > self::MAX_PATH ) {
 			return;
 		}
-		foreach ( $rules as $rule ) {
-			$target = self::match( $rule, $path );
-			if ( null === $target || ( 410 !== (int) $rule['code'] && self::is_loop( $target, $path ) ) ) {
-				continue;
-			}
+		$rule = self::first_match( $rules, $path );
+		if ( $rule ) {
 			self::count_hit( $rule['from'] );
-			self::send( (int) $rule['code'], $target );
+			self::send( (int) $rule['code'], $rule['target'] );
 		}
 	}
 
@@ -605,14 +645,14 @@ final class Redirects {
 	}
 
 	/**
-	 * Suggested targets for several addresses, cached for an hour.
+	 * Suggested targets for several addresses, cached for an hour. The cache keeps the other pages of the list.
 	 *
-	 * @param string[] $paths Paths from the 404 list.
+	 * @param string[] $paths Paths of one page of the 404 list.
 	 * @return array<string,string> Path => target.
 	 */
 	public static function suggestions( array $paths ) {
 		$cached = get_transient( self::SUGGESTIONS );
-		$known  = array_intersect_key( is_array( $cached ) ? $cached : array(), array_flip( $paths ) );
+		$known  = array_intersect_key( is_array( $cached ) ? $cached : array(), self::log() + array_flip( $paths ) );
 		$new    = array_diff( $paths, array_map( 'strval', array_keys( $known ) ) );
 		foreach ( $new as $path ) {
 			$known[ $path ] = self::suggest( $path );

@@ -12,20 +12,32 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included inside Admin::part(), the variables are local.
 
 Redirects::tidy_log();
-$rules   = Redirects::rules();
-$log     = array_slice( Redirects::log(), 0, 30, true );
-$targets = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) );
+$rules     = Redirects::rules();
+$log       = Redirects::log();
+$log_pages = (int) ceil( count( $log ) / Redirects::PER_PAGE );
+$log_page  = isset( $_GET['log_page'] ) ? absint( $_GET['log_page'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only paging.
+$log_page  = max( 1, min( $log_page, $log_pages ) );
+$log       = array_slice( $log, ( $log_page - 1 ) * Redirects::PER_PAGE, Redirects::PER_PAGE, true );
+$targets   = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) );
 ?>
 <p><?php esc_html_e( 'Send visitors and search engines from old addresses to the new page, so links and rankings are kept.', 'mlab-seo' ); ?></p>
 <?php if ( ! $pro ) : ?>
 	<div class="mlab-seo__locked"><p><strong><?php esc_html_e( 'Redirects and the 404 log are Pro features.', 'mlab-seo' ); ?></strong></p><p><?php echo Admin::activate_pro_link(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method. ?></p></div>
 <?php endif; ?>
+<?php foreach ( Redirects::hidden_homes() as $hidden ) : ?>
+	<div class="notice inline notice-warning mlab-seo-hidden-home"><p>
+		<?php
+		/* translators: 1: old address of the redirect, 2: language */
+		echo wp_kses( sprintf( __( 'The redirect %1$s hides the home page in %2$s: visitors are sent away from it. Remove the redirect in the list below if the page should be visible.', 'mlab-seo' ), '<code>' . esc_html( $hidden['from'] ) . '</code>', esc_html( $hidden['language'] ) ), array( 'code' => array() ) );
+		?>
+	</p></div>
+<?php endforeach; ?>
 <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 	<input type="hidden" name="action" value="mlab_seo_redirects" />
 	<?php wp_nonce_field( 'mlab_seo_redirects' ); ?>
 	<fieldset <?php disabled( ! $pro ); ?>>
 		<p><label><input type="checkbox" name="mlab_seo_auto_redirect" value="1" <?php checked( (bool) Settings::get( 'auto_redirect' ) ); ?> /> <?php esc_html_e( 'Add a redirect automatically when the address of a published page changes', 'mlab-seo' ); ?></label></p>
-		<table class="widefat striped mlab-seo-redirects">
+		<table class="widefat striped mlab-seo-redirects" data-per-page="<?php echo (int) Redirects::PER_PAGE; ?>">
 			<thead><tr><th><?php esc_html_e( 'Old address', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Target', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Type', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Pattern', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Hits', 'mlab-seo' ); ?></th><th><span class="screen-reader-text"><?php esc_html_e( 'Remove', 'mlab-seo' ); ?></span></th></tr></thead>
 			<tbody>
 				<?php foreach ( array_merge( $rules, array( array() ) ) as $i => $rule ) : ?>
@@ -49,7 +61,7 @@ $targets = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) );
 		<p class="description"><?php esc_html_e( 'Regex: the old address is a regular expression, for example ^/blog/(.*)$ with the target /news/$1.', 'mlab-seo' ); ?></p>
 		<p><button type="button" class="button mlab-seo-row-add"><?php esc_html_e( 'Add redirect', 'mlab-seo' ); ?></button> <?php submit_button( __( 'Save redirects', 'mlab-seo' ), 'primary', 'submit', false ); ?></p>
 
-		<h2><?php esc_html_e( 'Pages not found (404)', 'mlab-seo' ); ?></h2>
+		<h2 id="mlab-seo-404"><?php esc_html_e( 'Pages not found (404)', 'mlab-seo' ); ?></h2>
 		<?php if ( $log ) : ?>
 			<p class="description"><?php esc_html_e( 'Addresses that led nowhere, with a suggested target. Check the target and click "Redirect": the redirect is added and the address leaves the list. "Ignore" stops logging an address, for example for bot requests.', 'mlab-seo' ); ?></p>
 			<table class="widefat striped mlab-seo-404">
@@ -78,6 +90,14 @@ $targets = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) );
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+			<?php if ( $log_pages > 1 ) : ?>
+				<input type="hidden" name="mlab_seo_log_page" value="<?php echo (int) $log_page; ?>" />
+				<nav class="mlab-seo-pager" aria-label="<?php esc_attr_e( 'Pages not found (404)', 'mlab-seo' ); ?>">
+					<?php for ( $number = 1; $number <= $log_pages; $number++ ) : ?>
+						<a class="button button-small" href="<?php echo esc_url( strtok( Admin::url( 'mlab-seo-redirects', '', array( 'log_page' => $number ) ), '#' ) . '#mlab-seo-404' ); ?>"<?php echo $number === $log_page ? ' aria-current="page"' : ''; ?>><?php echo (int) $number; ?></a>
+					<?php endfor; ?>
+				</nav>
+			<?php endif; ?>
 			<p><label><input type="checkbox" name="mlab_seo_clear_log" value="1" /> <?php esc_html_e( 'Clear the log when saving', 'mlab-seo' ); ?></label></p>
 		<?php else : ?>
 			<p class="description"><?php esc_html_e( 'No missing pages recorded yet.', 'mlab-seo' ); ?></p>

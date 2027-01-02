@@ -214,6 +214,9 @@
 .mlab-seo-bots td:first-child,
 .mlab-seo-bots th:first-child { width: 60px; }
 .mlab-seo-redirects { margin: 8px 0; }
+.mlab-seo-app .mlab-seo-redirects tr.mlab-seo-off-page { display: none; }
+.mlab-seo-pager { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 16px; }
+.mlab-seo-pager [aria-current] { border-color: currentcolor; font-weight: 600; }
 .mlab-seo-redirects fieldset[disabled] { opacity: .55; }
 .mlab-seo-plans {
 	display: grid;

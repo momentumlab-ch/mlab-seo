@@ -153,6 +153,21 @@ final class Multilingual {
 	}
 
 	/**
+	 * Whether a language has a home page visitors can open. MomentumLab Multilingual knows when its translation
+	 * is not published yet; for the other plugins every active language counts.
+	 *
+	 * @param string $code Language code.
+	 * @return bool
+	 */
+	public static function home_exists( $code ) {
+		if ( 'mlab-multilingual' !== self::plugin() ) {
+			return true;
+		}
+		$router = mlab_ml()->module( 'router' );
+		return ! is_callable( array( $router, 'home_exists' ) ) || $router->home_exists( $code );
+	}
+
+	/**
 	 * Home page address of a language.
 	 *
 	 * @param string $code Language code; empty for the current language.

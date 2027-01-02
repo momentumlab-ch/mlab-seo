@@ -254,6 +254,36 @@
 		$( this ).prop( 'hidden', true );
 	} );
 
+	/* Pages of the redirect list. Every row stays in the form, so saving never loses the other pages. */
+	var rulePage = 1;
+	function pageRules( page ) {
+		var $table = $( '.mlab-seo-redirects' );
+		var size = parseInt( $table.attr( 'data-per-page' ), 10 ) || 0;
+		var $rows = $table.find( 'tbody tr' );
+		var pages = size ? Math.ceil( $rows.length / size ) : 1;
+		var $pager = $table.next( '.mlab-seo-pager' );
+		rulePage = Math.max( 1, Math.min( page, pages ) );
+		$rows.each( function ( index ) {
+			$( this ).toggleClass( 'mlab-seo-off-page', pages > 1 && Math.floor( index / size ) + 1 !== rulePage );
+		} );
+		if ( pages < 2 ) {
+			$pager.remove();
+			return;
+		}
+		if ( ! $pager.length ) {
+			$pager = $( '<nav class="mlab-seo-pager">' ).attr( 'aria-label', __( 'Redirects', 'mlab-seo' ) ).insertAfter( $table );
+		}
+		$pager.empty();
+		for ( var number = 1; number <= pages; number++ ) {
+			$( '<button type="button" class="button button-small">' ).text( number ).attr( 'aria-current', number === rulePage ? 'page' : null ).appendTo( $pager );
+		}
+	}
+	pageRules( 1 );
+	$wrap.on( 'click', '.mlab-seo-redirects + .mlab-seo-pager button', function () {
+		pageRules( parseInt( $( this ).text(), 10 ) );
+		$( '.mlab-seo-redirects + .mlab-seo-pager [aria-current]' ).trigger( 'focus' );
+	} );
+
 	/* Redirect rows. */
 	function addRow( from ) {
 		var $body = $( '.mlab-seo-redirects tbody' );
@@ -271,6 +301,7 @@
 			$row.find( 'td' ).eq( 4 ).text( '0' );
 			$row.appendTo( $body );
 		}
+		pageRules( Infinity );
 		if ( from ) {
 			$row.find( 'input' ).first().val( from );
 			$row.find( 'input' ).eq( 1 ).trigger( 'focus' );
@@ -308,6 +339,7 @@
 		var $tr = $( this ).closest( 'tr' );
 		if ( $tr.siblings().length ) {
 			$tr.remove();
+			pageRules( rulePage );
 		} else {
 			$tr.find( 'input[type="text"]' ).val( '' );
 			$tr.find( 'input[type="checkbox"]' ).prop( 'checked', false );

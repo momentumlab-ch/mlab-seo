@@ -1,0 +1,5 @@
+"""Messages for redirects that hide the home page of a language: German, French, Italian."""
+TRANSLATIONS = {
+'The redirect %1$s hides the home page in %2$s.': ('Die Weiterleitung %1$s verdeckt die Startseite auf %2$s.', 'La redirection %1$s masque la page d’accueil en %2$s.', 'Il reindirizzamento %1$s nasconde la home page in %2$s.'),
+'The redirect %1$s hides the home page in %2$s: visitors are sent away from it. Remove the redirect in the list below if the page should be visible.': ('Die Weiterleitung %1$s verdeckt die Startseite auf %2$s: Besucher werden von dort weggeleitet. Entferne die Weiterleitung unten in der Liste, wenn die Seite sichtbar sein soll.', 'La redirection %1$s masque la page d’accueil en %2$s : les visiteurs sont envoyés ailleurs. Supprimez la redirection dans la liste ci-dessous si la page doit être visible.', 'Il reindirizzamento %1$s nasconde la home page in %2$s: i visitatori vengono portati altrove. Rimuovi il reindirizzamento dall’elenco qui sotto se la pagina deve essere visibile.'),
+}

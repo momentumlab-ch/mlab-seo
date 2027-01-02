@@ -7,10 +7,10 @@ use MomentumLab\SEO\Dashboard;
 use MomentumLab\SEO\Missing_Pages;
 use MomentumLab\SEO\Redirects;
 
-foreach ( array( '/ads.txt', '/ai.txt', '/apple-touch-icon.png', '/apple-touch-icon-precomposed.png', '/fr/apple-touch-icon-120x120.png', '/favicon.ico', '/_profiler/open', '/_ignition/health-check', '/.vite/manifest.json', '/.aws/credentials', '/config.json', '/assets/jq.js', '/assets/jq.js.map', '/gtm.js', '/ru/sitemap.xml', '/es/sitemap_index.xml', '/*', '/fr/quality_auto/4313b0_0fad2782fa074cc9899ee50bb1a2d887~mv2.jpg', '/h_56', '/fr/h_132', '/w_1190', '/usm_0.66_1.00_0.01', '/fr/challenge-page/al_c', '/challenge-page/h_30' ) as $path ) {
+foreach ( array( '/ads.txt', '/ai.txt', '/apple-touch-icon.png', '/apple-touch-icon-precomposed.png', '/fr/apple-touch-icon-120x120.png', '/favicon.ico', '/_profiler/open', '/_ignition/health-check', '/.vite/manifest.json', '/.aws/credentials', '/config.json', '/assets/jq.js', '/assets/jq.js.map', '/gtm.js', '/ru/sitemap.xml', '/es/sitemap_index.xml', '/*', '/fr/quality_auto/4313b0_0fad2782fa074cc9899ee50bb1a2d887~mv2.jpg', '/h_56', '/fr/h_132', '/w_1190', '/usm_0.66_1.00_0.01', '/fr/challenge-page/al_c', '/challenge-page/h_30', '/bak', '/bk', '/bac', '/bc', '/old-site', '/main', '/test', '/sito', '/sitio', '/apple-app-site-association', '/tel:+41330000000' ) as $path ) {
 	verify( Missing_Pages::is_technical( $path ), $path . ' is a technical request' );
 }
-foreach ( array( '/files/team_2013.pdf', '/privates-training', '/kopie-von-bilder-1', '/index.html', '/strecke__parcours.html', '/cookies', '/fr/21', '/challenge-page/2d941d46-d110-3857-acf6-f03cb5d4335c', '/bilder/sieger.jpg', '/h_marti', '/w', '/al_capone', '/vendor', '/config', '/sitemap', '/team.aspx', '/küche' ) as $path ) {
+foreach ( array( '/files/team_2013.pdf', '/privates-training', '/kopie-von-bilder-1', '/index.html', '/strecke__parcours.html', '/cookies', '/fr/21', '/challenge-page/2d941d46-d110-3857-acf6-f03cb5d4335c', '/bilder/sieger.jpg', '/h_marti', '/w', '/al_capone', '/vendor', '/config', '/sitemap', '/team.aspx', '/küche', '/careers', '/2021', '/news/test', '/testbericht', '/hotel', '/altes-main' ) as $path ) {
 	verify( ! Missing_Pages::is_technical( $path ), $path . ' may have been a real page or file' );
 }
 
@@ -54,5 +54,28 @@ update_option( Redirects::LOG, array( '/h_56' => $hit( 1, time() ) ) );
 $tab = redirects_tab();
 verify( str_contains( $tab, 'No missing pages recorded yet.' ) && str_contains( $tab, '<details' ), 'only technical requests: nothing to do' );
 verify( ! array_filter( Dashboard::checks(), fn ( $item ) => str_contains( $item['text'], '(404)' ) ), 'technical requests alone are no task in the dashboard' );
+
+delete_option( Missing_Pages::REAL );
+$page = wp_insert_post( array( 'post_title' => 'Anreise', 'post_name' => 'anreise-plan', 'post_type' => 'page', 'post_status' => 'publish' ) );
+$log  = array( '/careers' => $hit( 2, time() ), '/pricing' => $hit( 1, time() ), '/self' => $hit( 1, time(), '/self' ), '/linked' => $hit( 1, time(), 'example.com' ), '/fr/anreise-plan' => $hit( 1, time() ), '/2021' => $hit( 1, time() ), '/ai.txt' => $hit( 9, time() ) );
+update_option( Redirects::LOG, $log );
+verify( array( '/careers', '/linked', '/fr/anreise-plan' ) === array_keys( Missing_Pages::pages() ), 'asked for again, linked or a page of the same name: worth a look' );
+verify( array( '/pricing', '/self', '/2021' ) === array_keys( Missing_Pages::single() ), 'single requests without a trace are apart' );
+list( $main, $single, $technical ) = explode( '<details', redirects_tab() );
+verify( ! str_contains( $main, '/pricing' ) && str_contains( $single, '/pricing' ) && ! str_contains( $single, '/ai.txt' ) && str_contains( $technical, '/ai.txt' ), 'the tab shows three parts' );
+$queries = get_num_queries();
+Missing_Pages::pages();
+verify( get_num_queries() - $queries <= 3, 'one query for all single requests, not one each' );
+Missing_Pages::keep( '/2021' );
+Missing_Pages::keep( '/unknown' );
+verify( isset( Missing_Pages::pages()['/2021'] ) && array( '/2021' ) === get_option( Missing_Pages::REAL ), 'a single request can be moved, only recorded addresses are stored' );
+$log['/pricing']['count'] = 2;
+update_option( Redirects::LOG, $log );
+verify( isset( Missing_Pages::pages()['/pricing'] ), 'the second request moves an address up' );
+$flood = array( '/alte-seite' => $hit( 2, 1 ) );
+for ( $i = 1; $i <= 150; $i++ ) { $flood[ "/geraten-$i" ] = $hit( 1, 1000 + $i ); }
+$flood = Missing_Pages::trim( $flood );
+verify( isset( $flood['/alte-seite'] ) && Redirects::LOG_SIZE + 1 === count( $flood ), 'guessed addresses do not push missing pages out of the log' );
+wp_delete_post( $page, true );
 foreach ( array( Redirects::LOG, Redirects::IGNORE, Missing_Pages::REAL ) as $option ) { delete_option( $option ); }
 Redirects::flush_suggestions();

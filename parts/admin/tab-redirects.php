@@ -13,13 +13,27 @@ defined( 'ABSPATH' ) || exit;
 
 Redirects::tidy_log();
 $rules     = Redirects::rules();
-$log       = Missing_Pages::pages();
-$technical = Missing_Pages::technical();
+$lists     = Missing_Pages::sorted();
+$log       = $lists['pages'];
 $log_pages = (int) ceil( count( $log ) / Redirects::PER_PAGE );
 $log_page  = isset( $_GET['log_page'] ) ? absint( $_GET['log_page'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only paging.
 $log_page  = max( 1, min( $log_page, $log_pages ) );
 $log       = array_slice( $log, ( $log_page - 1 ) * Redirects::PER_PAGE, Redirects::PER_PAGE, true );
 $targets   = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) );
+$closed    = array(
+	array(
+		$lists['single'],
+		/* translators: %d: number of addresses */
+		sprintf( _n( '%d single request, mostly bots', '%d single requests, mostly bots', count( $lists['single'] ), 'mlab-seo' ), count( $lists['single'] ) ),
+		__( 'Asked for only once, without a link and without a page of the same name. If an address is asked for again, it moves up to the list by itself.', 'mlab-seo' ),
+	),
+	array(
+		$lists['technical'],
+		/* translators: %d: number of addresses */
+		sprintf( _n( '%d technical address, nothing to do', '%d technical addresses, nothing to do', count( $lists['technical'] ), 'mlab-seo' ), count( $lists['technical'] ) ),
+		__( 'Bots, browsers or image remains of an old website ask for these addresses. "Not found" is the right answer and does not harm your ranking. If one of them was a real page or file, move it to the list.', 'mlab-seo' ),
+	),
+);
 ?>
 <p><?php esc_html_e( 'Send visitors and search engines from old addresses to the new page, so links and rankings are kept.', 'mlab-seo' ); ?></p>
 <?php if ( ! $pro ) : ?>
@@ -105,15 +119,19 @@ $targets   = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) )
 		<?php else : ?>
 			<p class="description"><?php esc_html_e( 'No missing pages recorded yet.', 'mlab-seo' ); ?></p>
 		<?php endif; ?>
-		<?php if ( $technical ) : ?>
+		<?php foreach ( $closed as list( $entries, $summary, $help ) ) : ?>
+			<?php
+			if ( ! $entries ) {
+				continue;
+			}
+			?>
 			<details class="mlab-seo-technical">
-				<?php /* translators: %d: number of addresses */ ?>
-				<summary><?php echo esc_html( sprintf( _n( '%d technical address, nothing to do', '%d technical addresses, nothing to do', count( $technical ), 'mlab-seo' ), count( $technical ) ) ); ?></summary>
-				<p class="description"><?php esc_html_e( 'Bots, browsers or image remains of an old website ask for these addresses. "Not found" is the right answer and does not harm your ranking. If one of them was a real page or file, move it to the list.', 'mlab-seo' ); ?></p>
+				<summary><?php echo esc_html( $summary ); ?></summary>
+				<p class="description"><?php echo esc_html( $help ); ?></p>
 				<table class="widefat striped mlab-seo-404">
 					<thead><tr><th><?php esc_html_e( 'Address', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Requests', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Last', 'mlab-seo' ); ?></th><th></th></tr></thead>
 					<tbody>
-						<?php foreach ( $technical as $log_path => $row ) : ?>
+						<?php foreach ( $entries as $log_path => $row ) : ?>
 							<tr>
 								<td><code><?php echo esc_html( $log_path ); ?></code></td>
 								<td data-label="<?php esc_attr_e( 'Requests', 'mlab-seo' ); ?>"><?php echo (int) $row['count']; ?></td>
@@ -124,8 +142,8 @@ $targets   = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) )
 					</tbody>
 				</table>
 			</details>
-		<?php endif; ?>
-		<?php if ( $log || $technical ) : ?>
+		<?php endforeach; ?>
+		<?php if ( array_filter( $lists ) ) : ?>
 			<p><label><input type="checkbox" name="mlab_seo_clear_log" value="1" /> <?php esc_html_e( 'Clear the log when saving', 'mlab-seo' ); ?></label></p>
 		<?php endif; ?>
 	</fieldset>

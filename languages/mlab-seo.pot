@@ -3946,3 +3946,13 @@ msgid "%d technical address, nothing to do"
 msgid_plural "%d technical addresses, nothing to do"
 msgstr[0] ""
 msgstr[1] ""
+
+#: parts/admin/tab-redirects.php
+msgid "Asked for only once, without a link and without a page of the same name. If an address is asked for again, it moves up to the list by itself."
+msgstr ""
+
+#: parts/admin/tab-redirects.php
+msgid "%d single request, mostly bots"
+msgid_plural "%d single requests, mostly bots"
+msgstr[0] ""
+msgstr[1] ""

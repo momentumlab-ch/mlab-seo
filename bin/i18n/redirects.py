@@ -1,5 +1,6 @@
 """Messages of the redirects page (hidden home pages, 404 list): German, French, Italian."""
 TRANSLATIONS = {
+'Asked for only once, without a link and without a page of the same name. If an address is asked for again, it moves up to the list by itself.': ('Nur einmal aufgerufen, ohne Link und ohne Seite mit gleichem Namen. Wird eine Adresse nochmals aufgerufen, rückt sie von selbst nach oben in die Liste.', 'Demandées une seule fois, sans lien et sans page du même nom. Si une adresse est demandée à nouveau, elle remonte d’elle-même dans la liste.', 'Richiesti una sola volta, senza link e senza una pagina con lo stesso nome. Se un indirizzo viene richiesto di nuovo, sale da solo nell’elenco.'),
 'Select': ('Auswählen', 'Sélectionner', 'Seleziona'),
 'Select %s': ('%s auswählen', 'Sélectionner %s', 'Seleziona %s'),
 'Select all on this page': ('Alle auf dieser Seite auswählen', 'Tout sélectionner sur cette page', 'Seleziona tutto in questa pagina'),
@@ -13,6 +14,7 @@ TRANSLATIONS = {
 }
 
 PLURALS = {
+'%d single request, mostly bots': ('%d single requests, mostly bots', ('%d einmaliger Aufruf, meist Bots', '%d einmalige Aufrufe, meist Bots'), ('%d demande unique, le plus souvent des robots', '%d demandes uniques, le plus souvent des robots'), ('%d richiesta singola, per lo più bot', '%d richieste singole, per lo più bot')),
 '%d technical address, nothing to do': ('%d technical addresses, nothing to do', ('%d technische Adresse, nichts zu tun', '%d technische Adressen, nichts zu tun'), ('%d adresse technique, rien à faire', '%d adresses techniques, rien à faire'), ('%d indirizzo tecnico, niente da fare', '%d indirizzi tecnici, niente da fare')),
 '%d address is not logged any more.': ('%d addresses are not logged any more.', ('%d Adresse wird nicht mehr erfasst.', '%d Adressen werden nicht mehr erfasst.'), ('%d adresse n’est plus enregistrée.', '%d adresses ne sont plus enregistrées.'), ('%d indirizzo non viene più registrato.', '%d indirizzi non vengono più registrati.')),
 }

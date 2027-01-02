@@ -1,6 +1,7 @@
 <?php
 /**
- * Sorts the 404 log: missing pages to look at, and technical requests where a 404 is the right answer (Pro).
+ * Sorts the 404 log: missing pages to look at, single requests that are mostly guesses of bots, and technical
+ * requests where a 404 is the right answer (Pro).
  *
  * @package MomentumLab\SEO
  */
@@ -10,12 +11,12 @@ namespace MomentumLab\SEO;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Two lists from one log. The kind is never stored, so better rules also apply to recorded addresses.
+ * Three lists from one log. The kind is never stored, so better rules also apply to recorded addresses.
  */
 final class Missing_Pages {
 
 	/**
-	 * Option with technical looking paths that an administrator moved to the list of missing pages.
+	 * Option with paths that an administrator moved to the list of missing pages.
 	 */
 	const REAL = 'mlab_seo_404_real';
 
@@ -29,6 +30,8 @@ final class Missing_Pages {
 		'#/(apple-touch-icon[\w.-]*|favicon[\w-]*)\.(png|ico|svg)$#', // Icons that browsers ask for unasked.
 		'#^/(_profiler|_ignition|_next|_debugbar|actuator|cgi-bin|telescope|phpmyadmin)(/|$)#', // Developer tools.
 		'#^/(vendor|node_modules)/#',
+		'#/apple-app-site-association$|/(tel|mailto|sms|javascript):#', // Apps, and links that bots misread as pages.
+		'#^/(bak|bk|bac|bc|backups?|old(-?(site|wp))?|wp(-?old)?|wordpress|sit(e|o|io)|main|tests?|staging|dev|te?mp|www)$#', // Search for forgotten copies of the website.
 		'#~mv2\.|/quality_auto(/|$)#',                              // Images of Wix.
 		'#/([whxy]_\d+|usm_[\d._]+|al_[a-z]{1,2}|blur_\d+|enc_(auto|avif))$#', // Image sizes of Wix, cut out of srcset.
 	);
@@ -49,12 +52,35 @@ final class Missing_Pages {
 	}
 
 	/**
+	 * The log in three lists, each most frequent first. A single request without a link belongs to the missing
+	 * pages when a published page has the same address name, for example after a move.
+	 *
+	 * @return array{pages:array,single:array,technical:array}
+	 */
+	public static function sorted() {
+		$lists           = self::split( Redirects::log() );
+		$found           = self::with_page( $lists['single'] );
+		$lists['single'] = array_diff_key( $lists['single'], $found );
+		$lists['pages'] += $found;
+		return $lists;
+	}
+
+	/**
 	 * Missing pages and files, most frequent first.
 	 *
 	 * @return array<string,array{count:int,last:int,ref?:string}>
 	 */
 	public static function pages() {
-		return self::split( Redirects::log() )[0];
+		return self::sorted()['pages'];
+	}
+
+	/**
+	 * Addresses that were asked for once, without a link and without a page of the same name.
+	 *
+	 * @return array<string,array{count:int,last:int,ref?:string}>
+	 */
+	public static function single() {
+		return self::sorted()['single'];
 	}
 
 	/**
@@ -63,11 +89,11 @@ final class Missing_Pages {
 	 * @return array<string,array{count:int,last:int,ref?:string}>
 	 */
 	public static function technical() {
-		return self::split( Redirects::log() )[1];
+		return self::sorted()['technical'];
 	}
 
 	/**
-	 * Keeps the most recent entries of each kind, so technical requests never push out missing pages.
+	 * Keeps the most recent entries of each kind, so bots never push out missing pages.
 	 *
 	 * @param array $log 404 log.
 	 * @return array
@@ -77,19 +103,22 @@ final class Missing_Pages {
 			return $log;
 		}
 		uasort( $log, fn ( $a, $b ) => $b['last'] <=> $a['last'] );
-		list( $pages, $technical ) = self::split( $log );
-		return array_slice( $pages, 0, Redirects::LOG_SIZE, true ) + array_slice( $technical, 0, Redirects::LOG_SIZE, true );
+		$kept = array();
+		foreach ( self::split( $log ) as $list ) {
+			$kept += array_slice( $list, 0, Redirects::LOG_SIZE, true );
+		}
+		return $kept;
 	}
 
 	/**
-	 * Moves a technical looking address to the list of missing pages.
+	 * Moves a recorded address to the list of missing pages.
 	 *
 	 * @param string $path Path.
 	 */
 	public static function keep( $path ) {
 		$path = Redirects::normalize( $path );
 		$list = self::kept();
-		if ( self::is_technical( $path ) ) {
+		if ( isset( Redirects::log()[ $path ] ) && ! in_array( $path, $list, true ) ) {
 			$list[] = $path;
 			update_option( self::REAL, array_slice( $list, -200 ), false );
 		}
@@ -129,13 +158,54 @@ final class Missing_Pages {
 	}
 
 	/**
-	 * Splits a log into missing pages and technical requests. The order stays.
+	 * Entries whose address name belongs to a published page. One query for all of them.
+	 *
+	 * @param array $log Entries.
+	 * @return array
+	 */
+	private static function with_page( array $log ) {
+		$names = array();
+		foreach ( array_keys( $log ) as $path ) {
+			$names[ $path ] = sanitize_title( basename( (string) $path ) );
+		}
+		$names = array_filter( $names );
+		if ( ! $names ) {
+			return array();
+		}
+		$posts = get_posts(
+			array(
+				'post_name__in'          => array_values( array_unique( $names ) ),
+				'post_type'              => array_values( get_post_types( array( 'public' => true ) ) ),
+				'post_status'            => 'publish',
+				'posts_per_page'         => 200,
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		return array_intersect_key( $log, array_intersect( $names, wp_list_pluck( $posts, 'post_name' ) ) );
+	}
+
+	/**
+	 * Splits a log by what is recorded, without a query. The order stays.
 	 *
 	 * @param array $log 404 log.
-	 * @return array{0:array,1:array}
+	 * @return array{pages:array,single:array,technical:array}
 	 */
 	private static function split( array $log ) {
-		$technical = array_filter( $log, fn ( $path ) => self::is_technical( (string) $path ), ARRAY_FILTER_USE_KEY );
-		return array( array_diff_key( $log, $technical ), $technical );
+		$lists = array(
+			'pages'     => array(),
+			'single'    => array(),
+			'technical' => array(),
+		);
+		$kept  = self::kept();
+		foreach ( $log as $path => $entry ) {
+			$path = (string) $path;
+			$once = (int) ( $entry['count'] ?? 0 ) < 2 && '' === self::origin( $path, (string) ( $entry['ref'] ?? '' ) ) && ! in_array( $path, $kept, true );
+			$kind = self::is_technical( $path ) ? 'technical' : ( $once ? 'single' : 'pages' );
+
+			$lists[ $kind ][ $path ] = $entry;
+		}
+		return $lists;
 	}
 }

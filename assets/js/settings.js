@@ -284,6 +284,11 @@
 		$( '.mlab-seo-redirects + .mlab-seo-pager [aria-current]' ).trigger( 'focus' );
 	} );
 
+	/* Select all missing addresses of this page. */
+	$wrap.find( '.mlab-seo-404-all' ).prop( 'hidden', false ).on( 'change', 'input', function () {
+		$wrap.find( '[name="mlab_seo_404_pick[]"]' ).prop( 'checked', this.checked );
+	} );
+
 	/* Redirect rows. */
 	function addRow( from ) {
 		var $body = $( '.mlab-seo-redirects tbody' );

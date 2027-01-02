@@ -235,7 +235,8 @@ final class Admin_Actions {
 	}
 
 	/**
-	 * One click in the 404 list: redirect to the suggested (or edited) target, or stop logging the address.
+	 * One click in the 404 list: redirect to the suggested (or edited) target, stop logging one or all selected
+	 * addresses, or move a technical request to the list.
 	 * Nonce and capability are checked in handle_redirects().
 	 */
 	private function handle_404_click() {
@@ -250,6 +251,26 @@ final class Admin_Actions {
 			Redirects::ignore( $ignore );
 			$this->back( 'mlab-seo-redirects', '', 'ignored', self::log_page() );
 		}
+		$keep = isset( $_POST['mlab_seo_404_keep'] ) ? sanitize_text_field( wp_unslash( $_POST['mlab_seo_404_keep'] ) ) : '';
+		if ( '' !== $keep ) {
+			Missing_Pages::keep( $keep );
+			$this->back( 'mlab-seo-redirects', '', 'moved', self::log_page() );
+		}
+		if ( ! empty( $_POST['mlab_seo_404_ignore_picked'] ) ) {
+			$picked = self::picked_404();
+			array_map( array( Redirects::class, 'ignore' ), $picked );
+			$this->back( 'mlab-seo-redirects', '', $picked ? 'ignored_picked' : 'none_picked', array( 'mlab_seo_count' => count( $picked ) ) + self::log_page() );
+		}
+	}
+
+	/**
+	 * Selected addresses of the 404 list. Nonce and capability are checked in handle_redirects().
+	 *
+	 * @return list<string>
+	 */
+	private static function picked_404() {
+		$picked = isset( $_POST['mlab_seo_404_pick'] ) && is_array( $_POST['mlab_seo_404_pick'] ) ? array_filter( wp_unslash( $_POST['mlab_seo_404_pick'] ), 'is_string' ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitised in the next line.
+		return array_values( array_filter( array_map( 'sanitize_text_field', $picked ) ) );
 	}
 
 	/**
@@ -385,6 +406,10 @@ final class Admin_Actions {
 			'redirects_cut'      => array( 'error', __( 'Nothing was saved: the server did not receive the complete list of redirects. Your existing redirects are unchanged. Reload the page and try again.', 'mlab-seo' ) ),
 			'no_target'          => array( 'error', __( 'Please enter a target for the redirect.', 'mlab-seo' ) ),
 			'ignored'            => array( 'success', __( 'The address is not logged any more.', 'mlab-seo' ) ),
+			/* translators: %d: number of addresses. */
+			'ignored_picked'     => array( 'success', sprintf( _n( '%d address is not logged any more.', '%d addresses are not logged any more.', self::query_number( 'mlab_seo_count' ), 'mlab-seo' ), self::query_number( 'mlab_seo_count' ) ) ),
+			'none_picked'        => array( 'error', __( 'Please select at least one address.', 'mlab-seo' ) ),
+			'moved'              => array( 'success', __( 'The address is now in the list of pages not found.', 'mlab-seo' ) ),
 			'links_started'      => array( 'success', __( 'The link check runs in the background and takes a few minutes. Reload this page later.', 'mlab-seo' ) ),
 			/* translators: %d: number of redirects. */
 			'redirects_imported' => array( 'success', sprintf( __( 'Import finished: %d redirects added.', 'mlab-seo' ), self::query_number( 'mlab_seo_imported' ) ) ),

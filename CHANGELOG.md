@@ -3,6 +3,19 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.21.0] - 2027-01-02
+
+### Added
+- The list of pages not found shows only addresses to look at. Technical requests (bots, browsers, developer tools, image remains of Wix) are in a closed part below. One click moves an address to the list. Recorded addresses are sorted too, nothing is deleted.
+- Several addresses of the 404 list can be selected and ignored at once.
+
+### Changed
+- The log keeps 100 missing pages and 100 technical requests. Before, technical requests pushed missing pages out of the 100 places.
+- The dashboard and the signal for MomentumLab Monitor count only missing pages, no technical requests.
+
+### Fixed
+- "Broken link on" appeared although the request only named its own address as origin. The own website with www counted as another website, so the page with the broken link was not recorded.
+
 ## [1.20.0] - 2027-01-02
 
 ### Added

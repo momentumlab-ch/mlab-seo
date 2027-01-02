@@ -3906,3 +3906,43 @@ msgstr ""
 #: parts/admin/tab-redirects.php
 msgid "The redirect %1$s hides the home page in %2$s: visitors are sent away from it. Remove the redirect in the list below if the page should be visible."
 msgstr ""
+
+#: parts/admin/tab-redirects.php
+msgid "Bots, browsers or image remains of an old website ask for these addresses. \"Not found\" is the right answer and does not harm your ranking. If one of them was a real page or file, move it to the list."
+msgstr ""
+
+#: parts/admin/tab-redirects.php
+msgid "Ignore selected"
+msgstr ""
+
+#: parts/admin/tab-redirects.php
+msgid "Move to the list"
+msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "Please select at least one address."
+msgstr ""
+
+#: parts/admin/tab-redirects.php
+msgid "Select"
+msgstr ""
+
+#: parts/admin/tab-redirects.php
+msgid "Select all on this page"
+msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "The address is now in the list of pages not found."
+msgstr ""
+
+#: inc/class-admin-actions.php
+msgid "%d address is not logged any more."
+msgid_plural "%d addresses are not logged any more."
+msgstr[0] ""
+msgstr[1] ""
+
+#: parts/admin/tab-redirects.php
+msgid "%d technical address, nothing to do"
+msgid_plural "%d technical addresses, nothing to do"
+msgstr[0] ""
+msgstr[1] ""

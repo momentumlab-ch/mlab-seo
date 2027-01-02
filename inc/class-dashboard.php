@@ -236,7 +236,7 @@ final class Dashboard {
 			/* translators: %d: number of links. */
 			$items[] = self::item( 'ok', sprintf( _n( '%d link leads nowhere.', '%d links lead nowhere.', $broken, 'mlab-seo' ), $broken ), Admin::url( 'mlab-seo-pages', 'content' ), __( 'Show', 'mlab-seo' ) );
 		}
-		$missing = count( Redirects::log() );
+		$missing = count( Missing_Pages::pages() );
 		if ( $missing ) {
 			/* translators: %d: number of addresses. */
 			$items[] = self::item( 'ok', sprintf( _n( '%d address was not found (404).', '%d addresses were not found (404).', $missing, 'mlab-seo' ), $missing ), Admin::url( 'mlab-seo-redirects', 'redirects' ), __( 'Redirect', 'mlab-seo' ) );

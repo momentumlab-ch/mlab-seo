@@ -1,6 +1,6 @@
 #
 msgid ""
-msgstr "Project-Id-Version: MomentumLab SEO 1.20.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2027-01-02T10:50:48+00:00\nPO-Revision-Date: 2027-01-02 10:50+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_DE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
+msgstr "Project-Id-Version: MomentumLab SEO 1.21.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2027-01-02T13:01:10+00:00\nPO-Revision-Date: 2027-01-02 13:01+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_DE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
 #: mlab-seo.php inc/class-admin.php:92 inc/class-meta-box.php:47
@@ -3809,3 +3809,43 @@ msgstr "Die Weiterleitung %1$s verdeckt die Startseite auf %2$s."
 #: parts/admin/tab-redirects.php
 msgid "The redirect %1$s hides the home page in %2$s: visitors are sent away from it. Remove the redirect in the list below if the page should be visible."
 msgstr "Die Weiterleitung %1$s verdeckt die Startseite auf %2$s: Besucher werden von dort weggeleitet. Entferne die Weiterleitung unten in der Liste, wenn die Seite sichtbar sein soll."
+
+#: parts/admin/tab-redirects.php
+msgid "Bots, browsers or image remains of an old website ask for these addresses. \"Not found\" is the right answer and does not harm your ranking. If one of them was a real page or file, move it to the list."
+msgstr "Diese Adressen rufen Bots und Browser auf, oder sie sind Bildreste einer alten Website. «Nicht gefunden» ist hier die richtige Antwort und schadet deinem Ranking nicht. War eine davon eine echte Seite oder Datei, verschiebe sie in die Liste."
+
+#: parts/admin/tab-redirects.php
+msgid "Ignore selected"
+msgstr "Ausgewählte ignorieren"
+
+#: parts/admin/tab-redirects.php
+msgid "Move to the list"
+msgstr "In die Liste verschieben"
+
+#: inc/class-admin-actions.php
+msgid "Please select at least one address."
+msgstr "Bitte wähle mindestens eine Adresse aus."
+
+#: parts/admin/tab-redirects.php
+msgid "Select"
+msgstr "Auswählen"
+
+#: parts/admin/tab-redirects.php
+msgid "Select all on this page"
+msgstr "Alle auf dieser Seite auswählen"
+
+#: inc/class-admin-actions.php
+msgid "The address is now in the list of pages not found."
+msgstr "Die Adresse steht jetzt in der Liste der nicht gefundenen Seiten."
+
+#: inc/class-admin-actions.php
+msgid "%d address is not logged any more."
+msgid_plural "%d addresses are not logged any more."
+msgstr[0] "%d Adresse wird nicht mehr erfasst."
+msgstr[1] "%d Adressen werden nicht mehr erfasst."
+
+#: parts/admin/tab-redirects.php
+msgid "%d technical address, nothing to do"
+msgid_plural "%d technical addresses, nothing to do"
+msgstr[0] "%d technische Adresse, nichts zu tun"
+msgstr[1] "%d technische Adressen, nichts zu tun"

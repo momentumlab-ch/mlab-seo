@@ -25,7 +25,7 @@ final class Redirects {
 	const LOG = 'mlab_seo_404_log';
 
 	/**
-	 * Maximum number of logged 404 paths.
+	 * Maximum number of logged 404 paths of each kind: missing pages and technical requests.
 	 */
 	const LOG_SIZE = 100;
 
@@ -543,26 +543,7 @@ final class Redirects {
 			$entry['ref'] = $ref;
 		}
 		$log[ $path ] = $entry;
-		update_option( self::LOG, self::trim_log( $log ), false );
-	}
-
-	/**
-	 * Keeps the most recent LOG_SIZE entries.
-	 *
-	 * @param array $log 404 log.
-	 * @return array
-	 */
-	private static function trim_log( array $log ) {
-		if ( count( $log ) <= self::LOG_SIZE ) {
-			return $log;
-		}
-		uasort(
-			$log,
-			function ( $a, $b ) {
-				return $b['last'] <=> $a['last'];
-			}
-		);
-		return array_slice( $log, 0, self::LOG_SIZE, true );
+		update_option( self::LOG, Missing_Pages::trim( $log ), false );
 	}
 
 	/**
@@ -571,13 +552,13 @@ final class Redirects {
 	 * @return string
 	 */
 	public static function referrer() {
-		$ref  = wp_get_raw_referer();
+		$ref  = explode( ', ', (string) wp_get_raw_referer() )[0];
 		$host = $ref ? (string) wp_parse_url( $ref, PHP_URL_HOST ) : '';
 		if ( '' === $host ) {
 			return '';
 		}
-		if ( wp_parse_url( home_url(), PHP_URL_HOST ) === $host ) {
-			return self::normalize( $ref );
+		if ( Missing_Pages::is_own_host( $host ) ) {
+			return self::site_path( $ref );
 		}
 		return mb_substr( sanitize_text_field( $host ), 0, 100 );
 	}
@@ -766,8 +747,8 @@ final class Redirects {
 	}
 
 	/**
-	 * Number of addresses that were not found for the first time within a period and more than once.
-	 * A single visit is often a typo or a bot.
+	 * Number of pages that were not found for the first time within a period and more than once.
+	 * A single visit is often a typo or a bot. Technical requests do not count.
 	 *
 	 * @param int $seconds Length of the period.
 	 * @return int
@@ -776,7 +757,7 @@ final class Redirects {
 		$since = time() - $seconds;
 		return count(
 			array_filter(
-				self::log(),
+				Missing_Pages::pages(),
 				function ( $entry ) use ( $since ) {
 					return $entry['count'] > 1 && ( $entry['first'] ?? 0 ) > $since;
 				}

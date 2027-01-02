@@ -13,7 +13,8 @@ defined( 'ABSPATH' ) || exit;
 
 Redirects::tidy_log();
 $rules     = Redirects::rules();
-$log       = Redirects::log();
+$log       = Missing_Pages::pages();
+$technical = Missing_Pages::technical();
 $log_pages = (int) ceil( count( $log ) / Redirects::PER_PAGE );
 $log_page  = isset( $_GET['log_page'] ) ? absint( $_GET['log_page'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only paging.
 $log_page  = max( 1, min( $log_page, $log_pages ) );
@@ -65,13 +66,15 @@ $targets   = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) )
 		<?php if ( $log ) : ?>
 			<p class="description"><?php esc_html_e( 'Addresses that led nowhere, with a suggested target. Check the target and click "Redirect": the redirect is added and the address leaves the list. "Ignore" stops logging an address, for example for bot requests.', 'mlab-seo' ); ?></p>
 			<table class="widefat striped mlab-seo-404">
-				<thead><tr><th><?php esc_html_e( 'Address', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Requests', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Last', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Redirect to', 'mlab-seo' ); ?></th><th></th></tr></thead>
+				<thead><tr><th class="mlab-seo-404__pick"><span class="screen-reader-text"><?php esc_html_e( 'Select', 'mlab-seo' ); ?></span></th><th><?php esc_html_e( 'Address', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Requests', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Last', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Redirect to', 'mlab-seo' ); ?></th><th></th></tr></thead>
 				<tbody>
 					<?php foreach ( $log as $log_path => $row ) : ?>
 						<?php
-						$ref = (string) ( $row['ref'] ?? '' );
+						$ref = Missing_Pages::origin( (string) $log_path, (string) ( $row['ref'] ?? '' ) );
 						?>
 						<tr>
+							<?php /* translators: %s: address */ ?>
+							<td class="mlab-seo-404__pick"><input type="checkbox" name="mlab_seo_404_pick[]" value="<?php echo esc_attr( $log_path ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Select %s', 'mlab-seo' ), $log_path ) ); ?>" /></td>
 							<td><code><?php echo esc_html( $log_path ); ?></code>
 							<?php if ( '' !== $ref ) : ?>
 								<br /><span class="description">
@@ -90,6 +93,7 @@ $targets   = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) )
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+			<p class="mlab-seo-404__bulk"><label class="mlab-seo-404-all" hidden><input type="checkbox" /> <?php esc_html_e( 'Select all on this page', 'mlab-seo' ); ?></label> <button type="submit" class="button button-small" name="mlab_seo_404_ignore_picked" value="1"><?php esc_html_e( 'Ignore selected', 'mlab-seo' ); ?></button></p>
 			<?php if ( $log_pages > 1 ) : ?>
 				<input type="hidden" name="mlab_seo_log_page" value="<?php echo (int) $log_page; ?>" />
 				<nav class="mlab-seo-pager" aria-label="<?php esc_attr_e( 'Pages not found (404)', 'mlab-seo' ); ?>">
@@ -98,9 +102,31 @@ $targets   = Redirects::suggestions( array_map( 'strval', array_keys( $log ) ) )
 					<?php endfor; ?>
 				</nav>
 			<?php endif; ?>
-			<p><label><input type="checkbox" name="mlab_seo_clear_log" value="1" /> <?php esc_html_e( 'Clear the log when saving', 'mlab-seo' ); ?></label></p>
 		<?php else : ?>
 			<p class="description"><?php esc_html_e( 'No missing pages recorded yet.', 'mlab-seo' ); ?></p>
+		<?php endif; ?>
+		<?php if ( $technical ) : ?>
+			<details class="mlab-seo-technical">
+				<?php /* translators: %d: number of addresses */ ?>
+				<summary><?php echo esc_html( sprintf( _n( '%d technical address, nothing to do', '%d technical addresses, nothing to do', count( $technical ), 'mlab-seo' ), count( $technical ) ) ); ?></summary>
+				<p class="description"><?php esc_html_e( 'Bots, browsers or image remains of an old website ask for these addresses. "Not found" is the right answer and does not harm your ranking. If one of them was a real page or file, move it to the list.', 'mlab-seo' ); ?></p>
+				<table class="widefat striped mlab-seo-404">
+					<thead><tr><th><?php esc_html_e( 'Address', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Requests', 'mlab-seo' ); ?></th><th><?php esc_html_e( 'Last', 'mlab-seo' ); ?></th><th></th></tr></thead>
+					<tbody>
+						<?php foreach ( $technical as $log_path => $row ) : ?>
+							<tr>
+								<td><code><?php echo esc_html( $log_path ); ?></code></td>
+								<td data-label="<?php esc_attr_e( 'Requests', 'mlab-seo' ); ?>"><?php echo (int) $row['count']; ?></td>
+								<td data-label="<?php esc_attr_e( 'Last', 'mlab-seo' ); ?>"><?php echo esc_html( wp_date( get_option( 'date_format' ), (int) $row['last'] ) ); ?></td>
+								<td class="mlab-seo-404__actions"><button type="submit" class="button-link" name="mlab_seo_404_keep" value="<?php echo esc_attr( $log_path ); ?>"><?php esc_html_e( 'Move to the list', 'mlab-seo' ); ?></button></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</details>
+		<?php endif; ?>
+		<?php if ( $log || $technical ) : ?>
+			<p><label><input type="checkbox" name="mlab_seo_clear_log" value="1" /> <?php esc_html_e( 'Clear the log when saving', 'mlab-seo' ); ?></label></p>
 		<?php endif; ?>
 	</fieldset>
 </form>

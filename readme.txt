@@ -4,7 +4,7 @@ Tags: seo, schema, llms.txt, ai, sitemap
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.21.0
+Stable tag: 1.22.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,10 @@ Developer hooks
 * Define `MLAB_SEO_KEEP_DATA` as `true` to keep all SEO data when the plugin is deleted.
 
 == Changelog ==
+
+= 1.22.0 =
+* Neu: Adressen, die nur einmal aufgerufen wurden, stehen in der 404-Liste eingeklappt unter «Einmalige Aufrufe, meist Bots». Oben bleiben sie, wenn ein Link dorthin führt oder es eine Seite mit gleichem Namen gibt. Beim zweiten Aufruf rücken sie von selbst nach oben.
+* Neu: Suche nach vergessenen Website-Kopien wie /bak oder /old-site und falsch gelesene Telefonlinks gelten als technisch.
 
 = 1.21.0 =
 * Neu: Die Liste «Nicht gefundene Seiten (404)» zeigt nur noch Adressen, die du ansehen solltest. Technische Aufrufe von Bots und Browsern sowie Bildreste alter Wix-Seiten stehen eingeklappt darunter und verdrängen nichts mehr. Falsch eingeordnete Adressen holst du mit einem Klick zurück.

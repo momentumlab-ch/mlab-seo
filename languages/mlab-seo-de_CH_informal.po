@@ -1,6 +1,6 @@
 #
 msgid ""
-msgstr "Project-Id-Version: MomentumLab SEO 1.21.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2027-01-02T13:01:10+00:00\nPO-Revision-Date: 2027-01-02 13:01+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_CH_informal\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
+msgstr "Project-Id-Version: MomentumLab SEO 1.22.0\nReport-Msgid-Bugs-To: https://wordpress.org/support/plugin/mlab-seo\nPOT-Creation-Date: 2027-01-02T13:33:32+00:00\nPO-Revision-Date: 2027-01-02 13:33+0000\nLast-Translator: MomentumLab <support@momentumlab.ch>\nLanguage-Team: German\nLanguage: de_CH_informal\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Domain: mlab-seo\nX-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
 #: mlab-seo.php inc/class-admin.php:92 inc/class-meta-box.php:47
@@ -3849,3 +3849,13 @@ msgid "%d technical address, nothing to do"
 msgid_plural "%d technical addresses, nothing to do"
 msgstr[0] "%d technische Adresse, nichts zu tun"
 msgstr[1] "%d technische Adressen, nichts zu tun"
+
+#: parts/admin/tab-redirects.php
+msgid "Asked for only once, without a link and without a page of the same name. If an address is asked for again, it moves up to the list by itself."
+msgstr "Nur einmal aufgerufen, ohne Link und ohne Seite mit gleichem Namen. Wird eine Adresse nochmals aufgerufen, rückt sie von selbst nach oben in die Liste."
+
+#: parts/admin/tab-redirects.php
+msgid "%d single request, mostly bots"
+msgid_plural "%d single requests, mostly bots"
+msgstr[0] "%d einmaliger Aufruf, meist Bots"
+msgstr[1] "%d einmalige Aufrufe, meist Bots"

@@ -25,7 +25,7 @@ final class Redirects {
 	const LOG = 'mlab_seo_404_log';
 
 	/**
-	 * Maximum number of logged 404 paths of each kind: missing pages and technical requests.
+	 * Maximum number of logged 404 paths of each kind: missing pages, single requests and technical requests.
 	 */
 	const LOG_SIZE = 100;
 

@@ -3,6 +3,15 @@
 All notable changes to MomentumLab SEO are documented here.
 The project follows [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+## [1.22.0] - 2027-01-02
+
+### Added
+- Addresses that were asked for only once are in their own closed part of the 404 list, because bots guess them. An address stays in the list when a link leads to it or a published page has the same address name, and moves up by itself with the second request.
+- Search for forgotten copies of the website (`/bak`, `/old-site`, `/test`), `apple-app-site-association` and misread `tel:` or `mailto:` links count as technical requests.
+
+### Changed
+- The log keeps 100 entries of each kind: missing pages, single requests and technical requests. The dashboard counts only the missing pages.
+
 ## [1.21.0] - 2027-01-02
 
 ### Added
